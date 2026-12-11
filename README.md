@@ -1,6 +1,6 @@
 # Plaza Local
 
-Centro comercial digital para negocios locales (Girardot, Flandes y Ricaurte): directorio de negocios, página propia de cada negocio, menú con pedido por WhatsApp y panel del dueño con PIN.
+Centro comercial digital para negocios locales (Girardot, Flandes, Ricaurte y Melgar): directorio de negocios, página propia de cada negocio, menú con pedido por WhatsApp y panel del dueño con PIN.
 
 **Tecnología:** Next.js 15 (App Router) · React 19 · TypeScript · PostgreSQL · Prisma 6.
 

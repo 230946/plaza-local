@@ -1,7 +1,9 @@
 /** Días de plan Local gratis al crear la página. */
 export const TRIAL_DAYS = 15;
 
-export const ZONES = ["Girardot", "Flandes", "Ricaurte"] as const;
+export const ZONES = ["Girardot", "Flandes", "Ricaurte", "Melgar"] as const;
+/** "Girardot, Flandes, Ricaurte y Melgar" (para textos). */
+export const ZONES_TEXT = `${ZONES.slice(0, -1).join(", ")} y ${ZONES[ZONES.length - 1]}`;
 
 export const CATEGORIES = [
   "Comidas",

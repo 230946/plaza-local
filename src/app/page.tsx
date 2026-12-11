@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { CATEGORIES, limitsOf, PLANS, TRIAL_DAYS, ZONES } from "@/lib/constants";
+import { CATEGORIES, limitsOf, PLANS, TRIAL_DAYS, ZONES, ZONES_TEXT } from "@/lib/constants";
 import { isOpen } from "@/lib/format";
 import { BusinessCard, type CardData } from "@/components/BusinessCard";
 import { MyPlaza } from "@/components/MyPlaza";
@@ -98,8 +98,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
           <p className="live">
             <span className="dot" aria-hidden="true" />
             {openNow.length
-              ? `${openNow.length} ${openNow.length === 1 ? "negocio abierto" : "negocios abiertos"} ahora en Girardot, Flandes y Ricaurte`
-              : "Los negocios de Girardot, Flandes y Ricaurte"}
+              ? `${openNow.length} ${openNow.length === 1 ? "negocio abierto" : "negocios abiertos"} ahora en ${ZONES_TEXT}`
+              : `Los negocios de ${ZONES_TEXT}`}
           </p>
           <h1>
             ¿Qué se te <span className="grad">antoja</span> hoy?
