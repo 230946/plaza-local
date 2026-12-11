@@ -41,7 +41,7 @@ echo "  ✓ GitHub acepta la llave"
 
 echo "▶ Enlazando $APP con GitHub"
 comoapp "cd '$APP' && { [ -d .git ] || git init -q -b main; } && { git remote remove origin 2>/dev/null || true; } \
-  && git remote add origin 'git@github-plaza:$REPO.git' && git fetch -q origin main && git reset -q --hard origin/main \
+  && git remote add origin 'git@github-plaza:$REPO.git' && git fetch -q origin main && git reset -q --hard origin/main && git branch -q -u origin/main \
   && git log -1 --format='  ✓ Versión en el servidor: %h %s'"
 
 echo "▶ Publicación automática cada 2 minutos"

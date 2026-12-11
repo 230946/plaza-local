@@ -18,7 +18,7 @@ if [ -f "$PAQUETE" ]; then
   mkdir -p ~/plaza-anteriores && mv "$PAQUETE" ~/plaza-anteriores/plaza-local-$(date +%F-%H%M).tar.gz
 elif [ -d ~/plaza-local/.git ]; then
   echo "▶ Bajando cambios de GitHub"
-  git -C ~/plaza-local pull --ff-only
+  git -C ~/plaza-local fetch -q origin main && git -C ~/plaza-local reset -q --hard origin/main
 elif [ -f ~/plaza-local/package.json ]; then
   echo "▶ No hay paquete nuevo: recompilo la versión que ya está en el servidor"
 else
