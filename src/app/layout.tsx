@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import Link from "next/link";
 import { HeaderNav } from "@/components/HeaderNav";
+import { SupportChat } from "@/components/SupportChat";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], weight: ["400", "500", "700", "800"], variable: "--font-archivo" });
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <span>© {new Date().getFullYear()} Plaza Local · por DJPOS</span>
           <Link href="/comerciantes">¿Tienes un negocio?</Link>
         </footer>
+        <SupportChat whatsapp={process.env.PLAZA_WHATSAPP ?? ""} />
       </body>
     </html>
   );
