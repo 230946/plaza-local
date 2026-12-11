@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.env
+*.log
+next-env.d.ts
+public/uploads/*
+!public/uploads/.gitkeep
+.pglite-data
+tsconfig.tsbuildinfo
+.vscode

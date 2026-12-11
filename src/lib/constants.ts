@@ -1,0 +1,136 @@
+/** Días de plan Local gratis al crear la página. */
+export const TRIAL_DAYS = 15;
+
+export const ZONES = ["Girardot", "Flandes", "Ricaurte"] as const;
+
+export const CATEGORIES = [
+  "Comidas",
+  "Antojos",
+  "Panadería",
+  "Ferretería",
+  "Droguería",
+  "Ropa",
+  "Mascotas",
+  "Tecnología",
+] as const;
+
+export const CATEGORY_COLORS: Record<string, string> = {
+  Comidas: "#e0453a",
+  Antojos: "#e8357a",
+  Panadería: "#d98a1f",
+  Ferretería: "#0b3d5c",
+  Droguería: "#1f9d55",
+  Ropa: "#8e3ab8",
+  Mascotas: "#6b4fd1",
+  Tecnología: "#1d6fa5",
+};
+
+export const SECTION_SUGGESTIONS = [
+  "Entradas",
+  "Platos fuertes",
+  "Hamburguesas",
+  "Bebidas",
+  "Adiciones",
+  "Postres",
+];
+
+export type PlanId = "vitrina" | "local" | "destacado";
+
+export const PLANS: {
+  id: PlanId; name: string; price: string; period: string; extra?: string; highlight?: boolean; cta: string; features: string[];
+}[] = [
+  {
+    id: "vitrina",
+    name: "Vitrina",
+    price: "$0",
+    period: "/ mes",
+    cta: "Empezar gratis",
+    features: ["Página con logo, portada y redes", "Botones de WhatsApp, llamada y mapa", "Hasta 10 productos y 3 fotos", "Cuántas personas ven tu página"],
+  },
+  {
+    id: "local",
+    name: "Local",
+    cta: `Probar ${TRIAL_DAYS} días gratis`,
+    price: "$49.900",
+    period: "/ mes",
+    extra: "o $499.000 al año (2 meses gratis)",
+    highlight: true,
+    features: [
+      "Menú con secciones, descripciones y QR",
+      "Productos y fotos ilimitados",
+      "Pedidos con carrito a WhatsApp",
+      "Estadísticas de pedidos y lo más pedido",
+    ],
+  },
+  {
+    id: "destacado",
+    name: "Destacado",
+    price: "$79.900",
+    period: "/ mes",
+    cta: "Elegir Destacado",
+    features: ["Todo lo del plan Local", "Primero en su categoría y en el inicio", "Banner en temporada y puentes festivos"],
+  },
+];
+
+export type PlanLimits = {
+  /** Productos que ve el público (null = sin límite). */
+  maxProducts: number | null;
+  /** Fotos de galería que ve el público (null = sin límite). */
+  maxPhotos: number | null;
+  /** Menú agrupado por secciones y con descripciones. */
+  sections: boolean;
+  /** Carrito con el pedido armado para WhatsApp. */
+  cart: boolean;
+  /** Estadísticas de visitas y pedidos en el panel. */
+  stats: boolean;
+  /** Código QR descargable en el panel. */
+  qr: boolean;
+  /** Primero en su categoría y en el inicio. */
+  featured: boolean;
+};
+
+/**
+ * Qué incluye cada plan. Es la única fuente de verdad: la página del negocio, el panel y la API consultan aquí.
+ * Los límites se aplican al mostrar: nada se borra, así al subir de plan todo aparece de inmediato.
+ */
+export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
+  vitrina: { maxProducts: 10, maxPhotos: 3, sections: false, cart: false, stats: false, qr: false, featured: false },
+  local: { maxProducts: null, maxPhotos: null, sections: true, cart: true, stats: true, qr: true, featured: false },
+  destacado: { maxProducts: null, maxPhotos: null, sections: true, cart: true, stats: true, qr: true, featured: true },
+};
+
+export const isPlanId = (v: unknown): v is PlanId => PLANS.some((p) => p.id === v);
+export const planLimits = (plan: string): PlanLimits => PLAN_LIMITS[isPlanId(plan) ? plan : "vitrina"];
+export const planName = (plan: string) => PLANS.find((p) => p.id === plan)?.name ?? "Vitrina";
+
+/** Opciones de la pantalla "Pagar mi plan". amount es lo que se cobra en Bold (pesos, sin decimales). */
+export type PayOption = { id: string; plan: PlanId; period: "mes" | "año"; months: number; name: string; amount: number; price: string; note: string };
+export const PAY_OPTIONS: PayOption[] = [
+  { id: "local-mes", plan: "local", period: "mes", months: 1, name: "Local mensual", amount: 49_900, price: "$49.900", note: "Pagas mes a mes" },
+  { id: "local-anual", plan: "local", period: "año", months: 12, name: "Local anual", amount: 499_000, price: "$499.000", note: "Un solo pago al año: 2 meses gratis" },
+  { id: "destacado-mes", plan: "destacado", period: "mes", months: 1, name: "Destacado mensual", amount: 79_900, price: "$79.900", note: "Todo lo de Local y primero en tu categoría" },
+];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const trialEnd = (from = new Date()) => new Date(from.getTime() + TRIAL_DAYS * DAY_MS);
+
+type PlanState = { plan: string; trialEndsAt?: Date | null; planUntil?: Date | null };
+const inTrial = (b: PlanState, now = new Date()) => b.plan === "vitrina" && !!b.trialEndsAt && b.trialEndsAt > now;
+/** Un plan pagado vale mientras no pase planUntil (vacío = sin vencimiento, para los activados a mano). */
+const paidActive = (b: PlanState, now = new Date()) => b.plan !== "vitrina" && isPlanId(b.plan) && (!b.planUntil || b.planUntil > now);
+/** El plan pagado ya venció (tenía fecha y pasó). */
+export const planExpired = (b: PlanState, now = new Date()) => b.plan !== "vitrina" && !!b.planUntil && b.planUntil <= now;
+
+/**
+ * El plan que el negocio tiene hoy: el pagado mientras no venza, o Local durante la prueba gratis; si no, Vitrina.
+ * Úsalo siempre en lugar de b.plan.
+ */
+export const effectivePlan = (b: PlanState, now = new Date()): PlanId =>
+  paidActive(b, now) ? (b.plan as PlanId) : inTrial(b, now) ? "local" : "vitrina";
+export const limitsOf = (b: PlanState, now = new Date()) => PLAN_LIMITS[effectivePlan(b, now)];
+/** Días que le quedan a la prueba (0 si no está en prueba). */
+export const trialDaysLeft = (b: PlanState, now = new Date()) =>
+  inTrial(b, now) ? Math.ceil((b.trialEndsAt!.getTime() - now.getTime()) / DAY_MS) : 0;
+
+/** Recorta una lista al límite del plan (null = sin límite). */
+export const capTo = <T,>(xs: T[], max: number | null) => (max === null ? xs : xs.slice(0, max));

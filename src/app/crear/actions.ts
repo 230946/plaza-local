@@ -1,0 +1,101 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { grantOwner, hashPin, isValidPin } from "@/lib/auth";
+import { saveImage } from "@/lib/uploads";
+import { CATEGORIES, CATEGORY_COLORS, isPlanId, trialEnd, ZONES } from "@/lib/constants";
+import { cleanHandle, onlyDigits, slugify } from "@/lib/format";
+
+export type CreateState = { error?: string };
+
+type DraftProduct = { name: string; price: number; section: string; description: string };
+
+const str = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
+
+async function uniqueSlug(name: string) {
+  const base = slugify(name).slice(0, 50);
+  let slug = base;
+  for (let i = 2; await prisma.business.findUnique({ where: { slug }, select: { id: true } }); i++) slug = `${base}-${i}`;
+  return slug;
+}
+
+export async function createBusiness(_prev: CreateState, fd: FormData): Promise<CreateState> {
+  const name = str(fd, "name", 40);
+  const category = str(fd, "category", 30);
+  const zone = str(fd, "zone", 30);
+  const whatsapp = onlyDigits(str(fd, "whatsapp", 15));
+  const pin = onlyDigits(str(fd, "pin", 4));
+  const openHour = Number(fd.get("openHour"));
+  const closeHour = Number(fd.get("closeHour"));
+  // Un plan pagado no se activa al crear: queda como solicitud hasta confirmar el pago.
+  const chosen = fd.get("plan");
+  const requestedPlan = isPlanId(chosen) && chosen !== "vitrina" ? chosen : null;
+
+  let products: DraftProduct[] = [];
+  try {
+    const raw = JSON.parse(String(fd.get("products") ?? "[]")) as DraftProduct[];
+    products = raw
+      .filter((p) => p && typeof p.name === "string" && Number.isInteger(p.price) && p.price > 0)
+      .slice(0, 200)
+      .map((p) => ({
+        name: p.name.trim().slice(0, 50),
+        price: Math.min(p.price, 100_000_000),
+        section: (p.section || "Menú").trim().slice(0, 30),
+        description: (p.description || "").trim().slice(0, 80),
+      }));
+  } catch {
+    return { error: "No se pudo leer la lista de productos." };
+  }
+
+  const missing = [
+    !name && "el nombre",
+    whatsapp.length < 7 && "un WhatsApp válido",
+    !isValidPin(pin) && "un PIN de 4 números",
+    !products.length && "al menos un producto",
+  ].filter(Boolean);
+  if (missing.length) return { error: `Falta ${missing.join(", ")}.` };
+  if (!CATEGORIES.includes(category as never)) return { error: "Elige una categoría." };
+  if (!ZONES.includes(zone as never)) return { error: "Elige una zona." };
+  if (!(openHour >= 0 && openHour < 24 && closeHour > openHour && closeHour <= 24))
+    return { error: "La hora de cierre debe ser después de la de apertura." };
+
+  let logoUrl: string | null, coverUrl: string | null;
+  const gallery: string[] = [];
+  try {
+    logoUrl = await saveImage(fd.get("logo") as File | null);
+    coverUrl = await saveImage(fd.get("cover") as File | null);
+    for (const f of fd.getAll("gallery").slice(0, 12)) {
+      const u = await saveImage(f as File);
+      if (u) gallery.push(u);
+    }
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "No se pudo guardar una imagen." };
+  }
+
+  const slug = await uniqueSlug(name);
+  const b = await prisma.business.create({
+    data: {
+      slug, name, category, zone, whatsapp, openHour, closeHour,
+      slogan: str(fd, "slogan", 60),
+      about: str(fd, "about", 400),
+      address: str(fd, "address", 60),
+      instagram: cleanHandle(str(fd, "instagram", 30)),
+      tiktok: cleanHandle(str(fd, "tiktok", 30)),
+      facebook: cleanHandle(str(fd, "facebook", 50)),
+      delivery: fd.get("delivery") === "on",
+      color: CATEGORY_COLORS[category] ?? "#0b3d5c",
+      logoUrl, coverUrl,
+      pinHash: await hashPin(pin),
+      plan: "vitrina",
+      requestedPlan,
+      trialEndsAt: trialEnd(), // prueba gratis de Local (TRIAL_DAYS)
+      // Se guardan todos; el límite del plan se aplica al mostrar la página (ver PLAN_LIMITS).
+      products: { create: products.map((p, i) => ({ ...p, position: i })) },
+      gallery: { create: gallery.map((url, i) => ({ url, position: i })) },
+    },
+  });
+
+  await grantOwner(b.id);
+  redirect(`/negocio/${b.slug}/admin?nuevo=1`);
+}

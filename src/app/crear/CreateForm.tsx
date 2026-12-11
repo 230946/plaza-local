@@ -1,0 +1,258 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import { BusinessCard } from "@/components/BusinessCard";
+import { CATEGORIES, CATEGORY_COLORS, PLAN_LIMITS, PLANS, SECTION_SUGGESTIONS, TRIAL_DAYS, ZONES, type PlanId } from "@/lib/constants";
+import { cleanHandle, cop, hh, onlyDigits } from "@/lib/format";
+import { createBusiness, type CreateState } from "./actions";
+
+type DraftProduct = { name: string; price: number; section: string; description: string };
+
+const MAX = 3 * 1024 * 1024;
+const okImage = (f?: File | null) => !!f && /^image\/(png|jpeg|webp)$/.test(f.type) && f.size <= MAX;
+
+const VITRINA = PLAN_LIMITS.vitrina;
+
+/** Pasos cortos para que el comerciante arme su página solo, desde el celular. */
+const STEPS = [
+  { title: "Tu negocio", hint: "Solo 4 datos para empezar." },
+  { title: "Tus productos", hint: "Empieza con 3 o 4. Después agregas más desde tu panel." },
+  { title: "Fotos y detalles", hint: "Opcional: puedes saltar este paso y completarlo luego." },
+  { title: "Publicar", hint: "Elige tu plan y un PIN para entrar a tu panel." },
+] as const;
+
+export function CreateForm({ initialPlan }: { initialPlan: PlanId }) {
+  const [state, action, pending] = useActionState<CreateState, FormData>(createBusiness, {});
+  const [step, setStep] = useState(0);
+  const [plan, setPlan] = useState<PlanId>(initialPlan);
+  const [d, setD] = useState({ name: "", slogan: "", category: CATEGORIES[0] as string, whatsapp: "", instagram: "", tiktok: "", facebook: "", pin: "" });
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [products, setProducts] = useState<DraftProduct[]>([]);
+  const [p, setP] = useState({ name: "", price: "", section: "", description: "" });
+  const [localErr, setLocalErr] = useState("");
+  const headRef = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+
+  useEffect(() => () => { if (coverPreview) URL.revokeObjectURL(coverPreview); }, [coverPreview]);
+
+  // Al cambiar de paso: subir al inicio del formulario y llevar el foco al título del paso
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    headRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    headRef.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  function addProduct() {
+    const price = parseInt(onlyDigits(p.price), 10);
+    if (!p.name.trim() || !price) {
+      setLocalErr("Escribe el nombre y el precio del producto.");
+      return;
+    }
+    setLocalErr("");
+    setProducts((xs) => [...xs, { name: p.name.trim(), price, section: p.section.trim() || "Menú", description: p.description.trim() }]);
+    setP((x) => ({ ...x, name: "", price: "", description: "" }));
+  }
+
+  /** Lo que falta en un paso para poder seguir (vacío si está completo). */
+  function missing(s: number): string {
+    if (s === 0) {
+      if (!d.name.trim()) return "Escribe el nombre de tu negocio.";
+      if (onlyDigits(d.whatsapp).length < 7) return "Escribe un número de WhatsApp válido.";
+    }
+    if (s === 1 && !products.length) {
+      return p.name.trim() || p.price.trim()
+        ? "Toca «Agregar producto» para guardar el que escribiste."
+        : "Agrega al menos un producto con su precio.";
+    }
+    if (s === 3 && !/^\d{4}$/.test(d.pin)) return "Elige un PIN de 4 números.";
+    return "";
+  }
+
+  function next() {
+    const err = missing(step);
+    setLocalErr(err);
+    if (!err) setStep((s) => Math.min(s + 1, STEPS.length - 1));
+  }
+
+  function back() {
+    setLocalErr("");
+    setStep((s) => Math.max(s - 1, 0));
+  }
+
+  const onText = (k: keyof typeof d) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setD((x) => ({ ...x, [k]: e.target.value }));
+  const last = step === STEPS.length - 1;
+
+  return (
+    <div className="builder">
+      <form
+        className="f"
+        action={action}
+        noValidate
+        onSubmit={(e) => {
+          // Todo se revisa aquí (y en el servidor): los pasos ocultos no pueden mostrar avisos del navegador
+          const bad = [0, 1, 3].find((s) => missing(s));
+          if (bad !== undefined) { e.preventDefault(); setStep(bad); setLocalErr(missing(bad)); }
+        }}
+        onKeyDown={(e) => {
+          // Enter avanza de paso en vez de publicar antes de tiempo
+          if (e.key === "Enter" && !last && (e.target as HTMLElement).tagName !== "TEXTAREA") { e.preventDefault(); next(); }
+        }}
+      >
+        <h1>Impulsa tu negocio en internet en tan solo minutos</h1>
+
+        <ol className="steps" aria-label="Pasos">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className={i === step ? "now" : i < step ? "done" : ""} aria-current={i === step ? "step" : undefined}>
+              <span>{i < step ? "✓" : i + 1}</span>{s.title}
+            </li>
+          ))}
+        </ol>
+
+        <h2 ref={headRef} tabIndex={-1} className="step-title">
+          Paso {step + 1} de {STEPS.length}: {STEPS[step].title}
+        </h2>
+        <p className="small" style={{ margin: "0 0 12px" }}>{STEPS[step].hint}</p>
+
+        {/* Paso 1: lo mínimo */}
+        <fieldset hidden={step !== 0}>
+          <label>Nombre del negocio<input name="name" maxLength={40} placeholder="Ej. Asados Don Pedro" value={d.name} onChange={onText("name")} autoComplete="organization" /></label>
+          <div className="two">
+            <label>Categoría
+              <select name="category" value={d.category} onChange={onText("category")}>
+                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </label>
+            <label>Municipio
+              <select name="zone" defaultValue={ZONES[0]}>
+                {ZONES.map((z) => <option key={z}>{z}</option>)}
+              </select>
+            </label>
+          </div>
+          <label>WhatsApp del negocio (aquí te llegan los pedidos)
+            <input name="whatsapp" type="tel" inputMode="tel" maxLength={15} placeholder="300 123 4567" value={d.whatsapp} onChange={onText("whatsapp")} />
+          </label>
+        </fieldset>
+
+        {/* Paso 2: productos */}
+        <fieldset hidden={step !== 1}>
+          <div className="two">
+            <label>Producto<input maxLength={50} placeholder="Ej. Hamburguesa doble" value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
+            <label>Precio<input inputMode="numeric" maxLength={9} placeholder="18000" value={p.price}
+              onChange={(e) => setP({ ...p, price: e.target.value })}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); addProduct(); } }} /></label>
+          </div>
+          <details>
+            <summary className="small">Agregar sección o descripción (opcional)</summary>
+            <div className="two" style={{ marginTop: 10 }}>
+              <label>Sección<input maxLength={30} list="secciones" placeholder="Ej. Hamburguesas" value={p.section} onChange={(e) => setP({ ...p, section: e.target.value })} /></label>
+              <label>Descripción<input maxLength={80} placeholder="Ej. Carne doble, queso y tocineta" value={p.description} onChange={(e) => setP({ ...p, description: e.target.value })} /></label>
+            </div>
+          </details>
+          <datalist id="secciones">{SECTION_SUGGESTIONS.map((s) => <option key={s}>{s}</option>)}</datalist>
+          <button className="btn ghost" type="button" onClick={addProduct}>+ Agregar producto</button>
+          <div>
+            {products.length ? products.map((x, i) => (
+              <div className="prow" key={i}>
+                <span>{x.name}<small className="small" style={{ display: "block" }}>{x.section}{x.description ? ` · ${x.description}` : ""}</small></span>
+                <b>{cop(x.price)}</b>
+                <button className="btn ghost" type="button" onClick={() => setProducts((xs) => xs.filter((_, j) => j !== i))}>Quitar</button>
+              </div>
+            )) : <p className="small" style={{ margin: 0 }}>Aún no has agregado productos.</p>}
+          </div>
+          {plan === "vitrina" && products.length > (VITRINA.maxProducts ?? Infinity) && (
+            <p className="small" style={{ margin: 0 }}>
+              Al terminar la prueba, Vitrina muestra los primeros {VITRINA.maxProducts}. Los demás quedan guardados y vuelven a verse con Local.
+            </p>
+          )}
+          <input type="hidden" name="products" value={JSON.stringify(products)} />
+        </fieldset>
+
+        {/* Paso 3: opcional */}
+        <fieldset hidden={step !== 2}>
+          <div className="two">
+            <label>Logo<input type="file" name="logo" accept="image/png,image/jpeg,image/webp" /></label>
+            <label>Portada
+              <input type="file" name="cover" accept="image/png,image/jpeg,image/webp" onChange={(e) => {
+                const f = e.target.files?.[0];
+                setCoverPreview(okImage(f) ? URL.createObjectURL(f!) : null);
+                setLocalErr(f && !okImage(f) ? "Usa una imagen JPG, PNG o WebP de menos de 3 MB." : "");
+              }} />
+            </label>
+          </div>
+          <label>Fotos de tu negocio (hasta 12{plan === "vitrina" ? `; al terminar la prueba, Vitrina muestra ${VITRINA.maxPhotos}` : ""})
+            <input type="file" name="gallery" accept="image/png,image/jpeg,image/webp" multiple />
+          </label>
+          <p className="small" style={{ margin: 0 }}>Si no subes portada, armamos una con tu nombre y el color de tu categoría.</p>
+          <label>Frase corta<input name="slogan" maxLength={60} placeholder="Ej. El mejor asado de Flandes" value={d.slogan} onChange={onText("slogan")} /></label>
+          <label>Sobre nosotros<textarea name="about" maxLength={400} placeholder="Cuenta qué vendes, desde cuándo y qué te hace especial." /></label>
+          <div className="two">
+            <label>Abre
+              <select name="openHour" defaultValue="8">{Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{hh(i)}</option>)}</select>
+            </label>
+            <label>Cierra
+              <select name="closeHour" defaultValue="20">{Array.from({ length: 24 }, (_, i) => <option key={i + 1} value={i + 1}>{hh((i + 1) % 24)}</option>)}</select>
+            </label>
+          </div>
+          <label className="chk"><input type="checkbox" name="delivery" /> Hago domicilios</label>
+          <label>Dirección<input name="address" maxLength={60} placeholder="Cra 10 # 15-20, Girardot" /></label>
+          <div className="two">
+            <label>Instagram<input name="instagram" maxLength={30} placeholder="usuario" value={d.instagram} onChange={onText("instagram")} /></label>
+            <label>TikTok<input name="tiktok" maxLength={30} placeholder="usuario" value={d.tiktok} onChange={onText("tiktok")} /></label>
+          </div>
+          <label>Facebook<input name="facebook" maxLength={50} placeholder="nombre de la página" value={d.facebook} onChange={onText("facebook")} /></label>
+        </fieldset>
+
+        {/* Paso 4: plan y PIN */}
+        <fieldset hidden={step !== 3}>
+          <div className="pick" role="radiogroup" aria-label="Plan">
+            {PLANS.map((x) => (
+              <label key={x.id}>
+                <input type="radio" name="plan" value={x.id} checked={plan === x.id} onChange={() => setPlan(x.id)} />
+                {x.name}
+                <span>{x.price} {x.period}</span>
+              </label>
+            ))}
+          </div>
+          <div className="ok-box small" style={{ color: "inherit" }}>
+            <b>Empiezas con {TRIAL_DAYS} días del plan Local gratis</b>, sin tarjeta: carrito de pedidos, estadísticas y código QR.
+          </div>
+          <p className="small" style={{ margin: 0 }}>
+            {plan === "vitrina"
+              ? `Después sigues gratis con Vitrina (hasta ${VITRINA.maxProducts} productos y ${VITRINA.maxPhotos} fotos visibles), o te quedas con Local desde tu panel.`
+              : "Tu plan se activa cuando confirmemos el pago. No pierdes nada de lo que subas."}
+          </p>
+          <label>PIN para entrar a tu panel (4 números; anótalo)
+            <input name="pin" inputMode="numeric" maxLength={4} autoComplete="off" placeholder="Ej. 4821" value={d.pin}
+              onChange={(e) => setD((x) => ({ ...x, pin: onlyDigits(e.target.value).slice(0, 4) }))} />
+          </label>
+        </fieldset>
+
+        <p className="err" role="alert">{localErr || state.error}</p>
+        <div className="step-nav">
+          {step > 0 && <button className="btn ghost" type="button" onClick={back}>← Atrás</button>}
+          {step === 2 && <button className="btn ghost" type="button" onClick={() => { setLocalErr(""); setStep(3); }}>Saltar</button>}
+          {last ? (
+            <button className="btn" type="submit" disabled={pending}>{pending ? "Publicando…" : "Publicar mi página"}</button>
+          ) : (
+            <button className="btn" type="button" onClick={next}>Siguiente →</button>
+          )}
+        </div>
+      </form>
+
+      <div className="prev">
+        <b>Así te verán en el directorio</b>
+        <BusinessCard
+          b={{
+            name: d.name, slogan: d.slogan, category: d.category, color: CATEGORY_COLORS[d.category] ?? "#0b3d5c",
+            coverUrl: coverPreview, whatsapp: onlyDigits(d.whatsapp), instagram: cleanHandle(d.instagram),
+            tiktok: cleanHandle(d.tiktok), facebook: cleanHandle(d.facebook),
+          }}
+        />
+        <p className="small">
+          {products.length ? `${products.length} ${products.length === 1 ? "producto" : "productos"} en tu menú. ` : ""}
+          Al publicar entras a tu panel, donde puedes editar el menú cuando quieras.
+        </p>
+      </div>
+    </div>
+  );
+}

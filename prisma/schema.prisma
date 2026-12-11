@@ -1,0 +1,111 @@
+// Plaza Local: centro comercial digital de negocios locales
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Business {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  category  String
+  zone      String
+  slogan    String   @default("")
+  about     String   @default("")
+  whatsapp  String
+  address   String   @default("")
+  instagram String   @default("")
+  tiktok    String   @default("")
+  facebook  String   @default("")
+  openHour  Int      @default(8)
+  closeHour Int      @default(20)
+  delivery  Boolean  @default(false)
+  color     String   @default("#0b3d5c")
+  logoUrl   String?
+  coverUrl  String?
+  pinHash   String
+  plan      String   @default("vitrina") // vitrina | local | destacado (el plan activo)
+  // Plan pagado que pidió el dueño y aún no está activo (pendiente de pago). Al activarlo: plan = requestedPlan y requestedPlan = null.
+  requestedPlan String?
+  requestedPeriod String? // mes | año: lo que eligió pagar (para saber cuánto tiempo activar)
+  // Hasta cuándo está pagado el plan. Vacío = sin vencimiento (negocios activados a mano). Al vencer, vuelve a Vitrina.
+  planUntil DateTime?
+  // Fin de la prueba gratis del plan Local (se da al crear la página). Mientras no pase, un negocio en Vitrina funciona como Local.
+  trialEndsAt DateTime?
+  views     Int      @default(0)
+  orders    Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+  gallery  GalleryImage[]
+  daily    DailyStat[]
+  payments Payment[]
+
+  @@index([category])
+  @@index([zone])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  businessId  String
+  name        String
+  price       Int
+  section     String   @default("Menú")
+  description String   @default("")
+  available   Boolean  @default(true)
+  hits        Int      @default(0)
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}
+
+model GalleryImage {
+  id         String   @id @default(cuid())
+  businessId String
+  url        String
+  position   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}
+
+// Visitas por día (hora de Colombia), para "esta semana" en el panel y el resumen semanal
+model DailyStat {
+  businessId String
+  day        DateTime @db.Date
+  views      Int      @default(0)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@id([businessId, day])
+}
+
+// Cada intento de pago de un plan con Bold. orderId es la referencia que viaja a Bold y vuelve en la respuesta y el webhook.
+model Payment {
+  id            String    @id @default(cuid())
+  orderId       String    @unique
+  businessId    String
+  option        String // local-mes | local-anual | destacado-mes
+  plan          String
+  period        String // mes | año
+  amount        Int // en pesos, sin decimales
+  status        String    @default("pending") // pending | approved | rejected
+  boldPaymentId String?
+  createdAt     DateTime  @default(now())
+  paidAt        DateTime?
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}

@@ -1,0 +1,188 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import QRCode from "qrcode";
+import { prisma } from "@/lib/db";
+import { isOwner } from "@/lib/auth";
+import { PinForm } from "./PinForm";
+import { ProductEditor } from "./ProductEditor";
+import { lock } from "./actions";
+import { effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
+import { colombiaDay } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Panel del dueño", robots: { index: false } };
+
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string }> };
+
+export default async function AdminPage({ params, searchParams }: Props) {
+  const { slug } = await params;
+  const { nuevo, pagado } = await searchParams;
+  const b = await prisma.business.findUnique({
+    where: { slug },
+    include: { products: { orderBy: [{ position: "asc" }, { createdAt: "asc" }] } },
+  });
+  if (!b) notFound();
+
+  const header = (
+    <div className="head" style={{ marginBottom: 8 }}>
+      <div>
+        <p className="small" style={{ margin: 0 }}>Panel del dueño</p>
+        <h1 style={{ fontSize: 32, fontWeight: 800 }}>{b.name}</h1>
+      </div>
+      <Link className="btn ghost" href={`/negocio/${b.slug}`}>Ver mi página</Link>
+    </div>
+  );
+
+  if (!(await isOwner(b.id))) {
+    return (
+      <main className="tb">
+        {header}
+        <div className="box f">
+          <h3 style={{ margin: "0 0 6px" }}>Acceso del dueño</h3>
+          <p className="small" style={{ marginTop: 0 }}>Ingresa el PIN de tu negocio para editar el menú y ver tus indicadores.</p>
+          <PinForm slug={b.slug} />
+        </div>
+      </main>
+    );
+  }
+
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const url = `${site.replace(/\/$/, "")}/negocio/${b.slug}`;
+  const limits = limitsOf(b);
+  const daysLeft = trialDaysLeft(b);
+  const trialOver = b.plan === "vitrina" && !!b.trialEndsAt && daysLeft === 0;
+  const qr = limits.qr
+    ? await QRCode.toDataURL(url, { width: 300, margin: 1, color: { dark: "#10212d", light: "#ffffff" } })
+    : null;
+  const top = [...b.products].sort((x, y) => y.hits - x.hits).slice(0, 5);
+  const max = Math.max(1, ...top.map((p) => p.hits));
+  const lockAction = lock.bind(null, b.slug);
+
+  const week = await prisma.dailyStat.aggregate({
+    where: { businessId: b.id, day: { gte: colombiaDay(6) } },
+    _sum: { views: true },
+  });
+  const weekViews = week._sum.views ?? 0;
+  const now = effectivePlan(b);
+  const paid = now !== "vitrina" && b.plan === now; // plan pagado vigente (no prueba)
+  const expired = planExpired(b);
+  const paidDaysLeft = paid && b.planUntil ? Math.ceil((b.planUntil.getTime() - Date.now()) / 86_400_000) : null;
+  const rank = (id: string) => PLANS.findIndex((p) => p.id === id);
+  const upgrades = PLANS.filter((p) => rank(p.id) > rank(paid ? now : "vitrina"));
+  const fecha = (d: Date) => d.toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Bogota" });
+  const pay = (plan: string) => `/negocio/${b.slug}/admin/pagar?plan=${plan}`;
+  const unlock = (what: string) => (
+    <div className="box locked">
+      <span className="small">{what} vienen con el plan Local.</span>
+      <Link className="btn ghost" href={pay("local")}>Mejorar a Local</Link>
+    </div>
+  );
+
+  return (
+    <main className="tb">
+      {header}
+      {nuevo && <div className="ok-box">¡Tu página está publicada! Desde aquí puedes editar tu menú y ver tu plan.</div>}
+      {pagado && paid && (
+        <div className="ok-box">
+          ¡Pago recibido! Tu plan <b>{planName(now)}</b> está activo{b.planUntil ? ` hasta el ${fecha(b.planUntil)}` : ""}.
+        </div>
+      )}
+
+      <div className="box planbox">
+        <div>
+          <span className="small">Tu plan</span>
+          <h3 style={{ margin: 0 }}>{daysLeft > 0 ? "Local · prueba gratis" : planName(now)}</h3>
+          {paid && b.planUntil && (
+            <p className="small" style={{ margin: "4px 0 0" }}>
+              Pagado hasta el {fecha(b.planUntil)}
+              {paidDaysLeft !== null && paidDaysLeft <= 7 ? `: te ${paidDaysLeft === 1 ? "queda 1 día" : `quedan ${paidDaysLeft} días`}. Renuévalo para no perder el carrito ni las estadísticas.` : "."}
+            </p>
+          )}
+          {expired && (
+            <p className="small" style={{ margin: "4px 0 0" }}>
+              Tu plan {planName(b.plan)} venció el {fecha(b.planUntil!)}. Tus productos y fotos siguen guardados: renuévalo y todo vuelve a verse.
+            </p>
+          )}
+          {daysLeft > 0 && (
+            <p className="small" style={{ margin: "4px 0 0" }}>
+              Te {daysLeft === 1 ? "queda 1 día" : `quedan ${daysLeft} días`} de plan Local gratis. Después sigues gratis con Vitrina,
+              o te quedas con Local para no perder el carrito, las estadísticas y el QR.
+            </p>
+          )}
+          {trialOver && (
+            <p className="small" style={{ margin: "4px 0 0" }}>
+              Tu prueba de Local terminó. Tus productos y fotos siguen guardados: vuelven a verse todos al pasar a Local.
+            </p>
+          )}
+        </div>
+        <div className="planbox">
+          {paid && b.planUntil && paidDaysLeft !== null && paidDaysLeft <= 7 && (
+            <Link className="btn" href={pay(now)}>Renovar {planName(now)}</Link>
+          )}
+          {upgrades.map((p) => (
+            <Link key={p.id} className={p.id === "local" ? "btn" : "btn ghost"} href={pay(p.id)}>
+              {daysLeft > 0 && p.id === "local" ? "Quedarme con Local" : `Mejorar a ${p.name}`} · {p.price}
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <h3>Tus números</h3>
+      {/* Las visitas se ven en todos los planes: es lo que le muestra al comerciante que la página le sirve */}
+      <div className="kp">
+        <div><b>{weekViews.toLocaleString("es-CO")}</b><span>visitas en los últimos 7 días</span></div>
+        <div><b>{b.views.toLocaleString("es-CO")}</b><span>visitas en total</span></div>
+        {limits.stats ? (
+          <div><b>{b.orders.toLocaleString("es-CO")}</b><span>pedidos enviados a WhatsApp</span></div>
+        ) : (
+          <div><b aria-hidden="true">—</b><span>pedidos enviados a WhatsApp (plan Local)</span></div>
+        )}
+      </div>
+      {limits.stats ? (<>
+      <p className="small" style={{ margin: 0 }}>
+        Los pedidos enviados no son necesariamente ventas confirmadas: la venta se cierra en tu WhatsApp.
+      </p>
+
+      <h3>Productos más pedidos</h3>
+      <div className="box">
+        {top.some((p) => p.hits > 0) ? (
+          top.map((p) => (
+            <div className="bar" key={p.id}>
+              <span>{p.name}</span>
+              <i style={{ width: `${(p.hits / max) * 100}%` }} />
+              <em>{p.hits}</em>
+            </div>
+          ))
+        ) : (
+          <p className="small" style={{ margin: 0 }}>Aún no hay pedidos registrados.</p>
+        )}
+      </div>
+      </>) : unlock("Los pedidos con carrito y los productos más pedidos")}
+
+      <h3>Tu código QR</h3>
+      {limits.qr && qr ? (
+      <div className="box qrbox">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={qr} alt={`Código QR de ${url}`} />
+        <div>
+          <b style={{ overflowWrap: "anywhere" }}>{url}</b>
+          <p className="small">Imprímelo y pégalo en mesas, mostrador o domicilios: tus clientes escanean y ven tu menú.</p>
+          <a className="btn ghost" href={qr} download={`qr-${b.slug}.png`}>Descargar QR</a>
+        </div>
+      </div>
+      ) : unlock("El código QR y el menú con secciones")}
+
+      <h3>Editar menú</h3>
+      <ProductEditor
+        slug={b.slug}
+        maxVisible={limits.maxProducts}
+        products={b.products.map((p) => ({ id: p.id, name: p.name, price: p.price, section: p.section, description: p.description, available: p.available }))}
+      />
+
+      <form action={lockAction}>
+        <button className="btn ghost" type="submit">Salir del modo dueño</button>
+      </form>
+    </main>
+  );
+}
