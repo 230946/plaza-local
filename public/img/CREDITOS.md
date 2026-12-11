@@ -12,3 +12,4 @@
 | cat-mascotas.jpg | https://www.pexels.com/photo/1805164/ |
 | cat-tecnologia.jpg | https://www.pexels.com/photo/11297769/ |
 | biz-pizza.jpg | https://www.pexels.com/photo/3343627/ (Arthur Brognoli) |
+| comerciante.jpg | https://www.pexels.com/photo/smiling-woman-in-clothing-store-with-smartphone-40091036/ |

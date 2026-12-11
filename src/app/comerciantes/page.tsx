@@ -31,22 +31,49 @@ export default async function Comerciantes() {
     <main>
       <section className="band biz-sec biz-hero">
         <div className="biz-glow" aria-hidden="true" />
-        <div className="wrap">
-          <p className="kicker">Para negocios de {ZONES_TEXT}</p>
-          <h1>
-            Tu negocio en internet, <span className="grad">en minutos</span>
-          </h1>
-          <p className="lead">
-            Sube tu menú desde el celular y recibe pedidos por WhatsApp, sin comisiones. Tus clientes te encuentran, ven tus
-            precios y te escriben directo.
-          </p>
-          <p className="cta-row">
-            <Link className="btn hot" href="/crear?plan=local">Probar {TRIAL_DAYS} días gratis</Link>
-            <a className="btn ghost light" href="#planes">Ver planes</a>
-          </p>
-          <p className="small light">
-            Sin tarjeta · Sin costo de implementación{count > 0 ? ` · ${count} ${count === 1 ? "negocio ya publicado" : "negocios ya publicados"}` : ""}
-          </p>
+        <div className="wrap biz-hero-in">
+          <div>
+            <p className="kicker">Para negocios de {ZONES_TEXT}</p>
+            <h1>
+              Tu negocio en internet, <span className="grad">en minutos</span>
+            </h1>
+            <p className="lead">
+              Sube tu menú desde el celular y recibe pedidos por WhatsApp, sin comisiones. Tus clientes te encuentran, ven tus
+              precios y te escriben directo.
+            </p>
+            <p className="cta-row">
+              <Link className="btn hot" href="/crear?plan=local">Probar {TRIAL_DAYS} días gratis</Link>
+              <a className="btn ghost light" href="#planes">Ver planes</a>
+            </p>
+            <p className="small light">
+              Sin tarjeta · Sin costo de implementación{count > 0 ? ` · ${count} ${count === 1 ? "negocio ya publicado" : "negocios ya publicados"}` : ""}
+            </p>
+          </div>
+          <div className="biz-visual">
+            {/* Foto: Pexels 40091036 (licencia libre de Pexels). Ver public/img/CREDITOS.md */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/comerciante.jpg" alt="Comerciante sonriendo en su tienda con el celular en la mano" width={1100} height={774} fetchPriority="high" />
+            <div className="float-card order" aria-hidden="true">
+              <span className="fc-ic wa">
+                <svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>
+              </span>
+              <span>
+                <b>Nuevo pedido</b>
+                <small>2 × Blusa estampada · $96.000</small>
+              </span>
+            </div>
+            <div className="float-card views" aria-hidden="true">
+              <span className="fc-ic">📈</span>
+              <span>
+                <b>+128 visitas</b>
+                <small>esta semana en tu página</small>
+              </span>
+            </div>
+            <div className="float-card zero" aria-hidden="true">
+              <b>$0</b>
+              <small>comisión</small>
+            </div>
+          </div>
         </div>
       </section>
 
