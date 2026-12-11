@@ -1,6 +1,6 @@
 #!/bin/bash
 # Plaza Local · publicar la última versión (la primera vez y cada actualización).
-# Ejecutar como el usuario dueño del proyecto, NO con sudo:
+# Se ejecuta como bunnyburgerdj (el usuario de las aplicaciones), desde la consola SSH:
 #   sudo -H -u bunnyburgerdj bash /home/bunnyburgerdj/plaza-local/deploy.sh
 set -e
 
