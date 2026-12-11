@@ -1,0 +1,22 @@
+#!/bin/bash
+# Plaza Local · actualizar con un solo comando:   plaza-actualizar
+# Toma el plaza-local.tar.gz que subiste (con "Subir archivo" o desde publicar.ps1) y publica.
+# Se instala una vez:  sudo install -m 755 /home/bunnyburgerdj/plaza-local/deploy/plaza-actualizar /usr/local/bin/
+set -e
+APP_USER="bunnyburgerdj"
+CASA="$(getent passwd "$APP_USER" | cut -d: -f6)"
+DEPLOY="$CASA/plaza-local/deploy.sh"
+
+# Como bunnyburgerdj: el paquete ya está en su carpeta
+if [ "$(id -un)" = "$APP_USER" ]; then
+  exec bash "$DEPLOY"
+fi
+
+# Como otro usuario (ej. admin): mover el paquete subido y publicar como bunnyburgerdj
+[ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
+SUBIDO="$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)/plaza-local.tar.gz"
+if [ -f "$SUBIDO" ]; then
+  mv -f "$SUBIDO" "$CASA/plaza-local.tar.gz"
+  chown "$APP_USER:" "$CASA/plaza-local.tar.gz"
+fi
+exec sudo -H -u "$APP_USER" bash "$DEPLOY"

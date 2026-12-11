@@ -78,22 +78,29 @@ producción en el `.env` y vuelve a correr el paso 6.
 
 ## Actualizar (cada vez que haya cambios)
 
-1. **En tu PC:** guarda los cambios y crea el paquete:
-   ```powershell
-   cd C:\Users\jlman\git\plaza-local
-   git add .
-   git commit -m "descripción del cambio"
-   npm run empaquetar
-   ```
-2. **En el servidor:** sube `plaza-local.tar.gz` con **Subir archivo** y corre:
-   ```bash
-   sudo bash -c 'mv -f /home/$SUDO_USER/plaza-local.tar.gz /home/bunnyburgerdj/ && chown bunnyburgerdj: /home/bunnyburgerdj/plaza-local.tar.gz'
-   sudo -H -u bunnyburgerdj bash /home/bunnyburgerdj/plaza-local/deploy.sh
-   ```
-   El paquete usado queda guardado en `~/plaza-anteriores/` por si hay que volver atrás.
+**Preparación (una sola vez, en el SSH):** instala el comando corto `plaza-actualizar`:
+```bash
+sudo install -m 755 /home/bunnyburgerdj/plaza-local/deploy/plaza-actualizar /usr/local/bin/
+```
 
-> **Opcional, más adelante:** si conectas GitHub con una llave de despliegue (como en ordena-erp) y clonas el repositorio
-> en `/home/bunnyburgerdj/plaza-local`, `deploy.sh` hace `git pull` solo y ya no hay que subir paquetes.
+### Opción A · Un clic desde tu PC
+En la terminal de VS Code:
+```powershell
+cd C:\Users\jlman\git\plaza-local
+npm run publicar
+```
+Guarda los cambios, crea el paquete, lo sube y lo publica. Usa la llave SSH `bunnydjpos_deploy` de tu PC;
+si dice que no pudo entrar, usa la opción B.
+
+### Opción B · Desde el SSH del navegador
+1. En tu PC: `npm run empaquetar` (crea `plaza-local.tar.gz`).
+2. En el SSH: **Subir archivo** → `plaza-local.tar.gz`.
+3. Escribe:
+   ```bash
+   plaza-actualizar
+   ```
+
+El paquete usado queda guardado en `~/plaza-anteriores/` por si hay que volver atrás.
 
 ---
 
