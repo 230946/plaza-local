@@ -28,29 +28,24 @@ Squarespace → **Dominios** → `djmpos.com` → **DNS** → **Registros person
 
 Puede tardar de 5 minutos a 1 hora en funcionar.
 
-### 2. Subir el código a GitHub (en tu PC)
-Crea en GitHub un repositorio **privado** llamado `plaza-local` (vacío, sin README). En la terminal de VS Code:
-
+### 2. Crear el paquete (en tu PC)
+En la terminal de VS Code:
 ```powershell
 cd C:\Users\jlman\git\plaza-local
-git remote add origin https://github.com/230946/plaza-local.git
-git push -u origin main
+npm run empaquetar
 ```
+Crea `C:\Users\jlman\git\plaza-local\plaza-local.tar.gz` con la última versión guardada en git
+(sin el `.env` ni la base de datos de tu PC).
 
-### 3. Llave de despliegue y descarga en el servidor
-Google Cloud → **Compute Engine → Instancias de VM → `bunnydjpos-prod` → SSH**.
-
-1. Crear la llave y mostrarla:
+### 3. Subir el paquete al servidor
+1. Google Cloud → **Compute Engine → Instancias de VM → `bunnydjpos-prod` → SSH**.
+2. Pulsa **Subir archivo** (arriba a la derecha) y elige `plaza-local.tar.gz`.
+3. Pásalo al usuario de las aplicaciones y ábrelo:
    ```bash
-   sudo -H -u bunnyburgerdj bash -c 'mkdir -p ~/.ssh && chmod 700 ~/.ssh && ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/plaza_deploy -C plaza-deploy@$(hostname) && printf "Host github-plaza\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/plaza_deploy\n  IdentitiesOnly yes\n" >> ~/.ssh/config && chmod 600 ~/.ssh/config && cat ~/.ssh/plaza_deploy.pub'
+   sudo bash -c 'mv -f /home/$SUDO_USER/plaza-local.tar.gz /home/bunnyburgerdj/ && chown bunnyburgerdj: /home/bunnyburgerdj/plaza-local.tar.gz'
+   sudo -H -u bunnyburgerdj bash -c 'mkdir -p ~/plaza-local && tar -xzf ~/plaza-local.tar.gz -C ~/plaza-local && ls ~/plaza-local'
    ```
-2. En GitHub: repositorio `plaza-local` → **Settings → Deploy keys → Add deploy key**. Título: `servidor DJPOS`.
-   Pega la línea que empieza por `ssh-ed25519`. **No** marques «Allow write access». Guarda.
-3. Descargar el repositorio:
-   ```bash
-   sudo -H -u bunnyburgerdj bash -c 'cd ~ && ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null && git clone -q git@github-plaza:230946/plaza-local.git plaza-local && git -C plaza-local log --oneline -1'
-   ```
-   Debe mostrar el último cambio, por ejemplo `52292fa Plaza Local: …`.
+   Debe listar `deploy`, `deploy.sh`, `src`, `package.json`…
 
 ### 4. Preparar el servidor
 ```bash
@@ -83,18 +78,22 @@ producción en el `.env` y vuelve a correr el paso 6.
 
 ## Actualizar (cada vez que haya cambios)
 
-**En tu PC:**
-```powershell
-cd C:\Users\jlman\git\plaza-local
-git add .
-git commit -m "descripción del cambio"
-git push
-```
+1. **En tu PC:** guarda los cambios y crea el paquete:
+   ```powershell
+   cd C:\Users\jlman\git\plaza-local
+   git add .
+   git commit -m "descripción del cambio"
+   npm run empaquetar
+   ```
+2. **En el servidor:** sube `plaza-local.tar.gz` con **Subir archivo** y corre:
+   ```bash
+   sudo bash -c 'mv -f /home/$SUDO_USER/plaza-local.tar.gz /home/bunnyburgerdj/ && chown bunnyburgerdj: /home/bunnyburgerdj/plaza-local.tar.gz'
+   sudo -H -u bunnyburgerdj bash /home/bunnyburgerdj/plaza-local/deploy.sh
+   ```
+   El paquete usado queda guardado en `~/plaza-anteriores/` por si hay que volver atrás.
 
-**En el servidor (SSH):**
-```bash
-sudo -H -u bunnyburgerdj bash /home/bunnyburgerdj/plaza-local/deploy.sh
-```
+> **Opcional, más adelante:** si conectas GitHub con una llave de despliegue (como en ordena-erp) y clonas el repositorio
+> en `/home/bunnyburgerdj/plaza-local`, `deploy.sh` hace `git pull` solo y ya no hay que subir paquetes.
 
 ---
 

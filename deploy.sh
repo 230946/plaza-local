@@ -9,11 +9,24 @@ export NVM_DIR="$HOME/.nvm"
 command -v npm >/dev/null || { echo "❌ Node/npm no está instalado"; exit 1; }
 command -v pm2 >/dev/null || npm install -g pm2
 
+# Versión nueva: el paquete plaza-local.tar.gz (subido con "Subir archivo" del SSH) o git pull si es un clon de GitHub
+PAQUETE="$HOME/plaza-local.tar.gz"
+mkdir -p ~/plaza-local
+if [ -f "$PAQUETE" ]; then
+  echo "▶ Instalando el paquete $PAQUETE"
+  tar -xzf "$PAQUETE" -C ~/plaza-local
+  mkdir -p ~/plaza-anteriores && mv "$PAQUETE" ~/plaza-anteriores/plaza-local-$(date +%F-%H%M).tar.gz
+elif [ -d ~/plaza-local/.git ]; then
+  echo "▶ Bajando cambios de GitHub"
+  git -C ~/plaza-local pull --ff-only
+elif [ -f ~/plaza-local/package.json ]; then
+  echo "▶ No hay paquete nuevo: recompilo la versión que ya está en el servidor"
+else
+  echo "❌ No encuentro el programa: sube plaza-local.tar.gz a $HOME (ver DEPLOY_MANUAL.md)"; exit 1
+fi
+
 cd ~/plaza-local
 [ -f .env ] || { echo "❌ Falta el archivo .env (corre primero deploy/instalar-servidor.sh)"; exit 1; }
-
-echo "▶ Bajando cambios"
-git pull --ff-only
 
 echo "▶ Instalando dependencias"
 npm ci

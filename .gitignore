@@ -9,3 +9,4 @@ public/uploads/*
 .pglite-data
 tsconfig.tsbuildinfo
 .vscode
+plaza-local.tar.gz

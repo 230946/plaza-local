@@ -11,7 +11,8 @@
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "empaquetar": "git archive --format=tar.gz -o plaza-local.tar.gz HEAD"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
