@@ -61,9 +61,9 @@ export const PLANS: {
     id: "local",
     name: "Local",
     cta: `Probar ${TRIAL_DAYS} días gratis`,
-    price: "$49.900",
+    price: "$55.900",
     period: "/ mes",
-    extra: "o $499.000 al año (2 meses gratis)",
+    extra: "o $559.000 al año (2 meses gratis)",
     highlight: true,
     features: [
       "Menú con secciones, descripciones y QR",
@@ -119,8 +119,8 @@ export const planName = (plan: string) => PLANS.find((p) => p.id === plan)?.name
 /** Opciones de la pantalla "Pagar mi plan". amount es lo que se cobra en Bold (pesos, sin decimales). */
 export type PayOption = { id: string; plan: PlanId; period: "mes" | "año"; months: number; name: string; amount: number; price: string; note: string };
 export const PAY_OPTIONS: PayOption[] = [
-  { id: "local-mes", plan: "local", period: "mes", months: 1, name: "Local mensual", amount: 49_900, price: "$49.900", note: "Pagas mes a mes" },
-  { id: "local-anual", plan: "local", period: "año", months: 12, name: "Local anual", amount: 499_000, price: "$499.000", note: "Un solo pago al año: 2 meses gratis" },
+  { id: "local-mes", plan: "local", period: "mes", months: 1, name: "Local mensual", amount: 55_900, price: "$55.900", note: "Pagas mes a mes" },
+  { id: "local-anual", plan: "local", period: "año", months: 12, name: "Local anual", amount: 559_000, price: "$559.000", note: "Un solo pago al año: 2 meses gratis" },
   { id: "destacado-mes", plan: "destacado", period: "mes", months: 1, name: "Destacado mensual", amount: 79_900, price: "$79.900", note: "Todo lo de Local y primero en tu categoría" },
 ];
 
