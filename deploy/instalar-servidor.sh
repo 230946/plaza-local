@@ -1,18 +1,28 @@
 #!/bin/bash
 # Plaza Local · instalación inicial del servidor (se corre UNA sola vez, con sudo).
-#   sudo bash ~/plaza-local/deploy/instalar-servidor.sh plaza.djmpos.com TU_USUARIO
+#   sudo bash /home/bunnyburgerdj/plaza-local/deploy/instalar-servidor.sh plaza.djmpos.com
 # Instala PostgreSQL, Nginx y Certbot; crea la base de datos, la carpeta de fotos,
-# el archivo .env y el sitio en Nginx con HTTPS. No toca BunnyDJPOS.
+# el archivo .env y el sitio en Nginx con HTTPS. No toca DJPOS ni las tiendas de DAMACore.
+# Antes: registro DNS tipo A del subdominio apuntando a la IP del servidor (Squarespace → djmpos.com → DNS).
 set -euo pipefail
 
-DOMAIN="${1:?Uso: sudo bash instalar-servidor.sh DOMINIO USUARIO   (ej. plaza.djmpos.com bunnyburgerdj)}"
-APP_USER="${2:?Falta el usuario dueño del proyecto (ej. bunnyburgerdj)}"
-APP_DIR="$(eval echo "~$APP_USER")/plaza-local"
+DOMAIN="${1:?Uso: sudo bash instalar-servidor.sh plaza.djmpos.com [usuario]}"
+APP_USER="${2:-bunnyburgerdj}"
+CASA="$(getent passwd "$APP_USER" | cut -d: -f6)"
+[ -n "$CASA" ] || { echo "❌ No existe el usuario $APP_USER."; exit 1; }
+APP_DIR="$CASA/plaza-local"
 UPLOADS="/var/www/plaza-uploads"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 [ "$(id -u)" -eq 0 ] || { echo "❌ Ejecuta con sudo"; exit 1; }
 [ -d "$APP_DIR" ] || { echo "❌ No encuentro $APP_DIR. Primero clona el repositorio como $APP_USER."; exit 1; }
+
+# El subdominio debe apuntar a este servidor (si no, certbot fallará)
+IP_DOMINIO="$(getent ahostsv4 "$DOMAIN" | awk 'NR==1{print $1}')"
+IP_SERVIDOR="$(curl -fs --max-time 5 https://api.ipify.org || true)"
+if [ -z "$IP_DOMINIO" ]; then echo "⚠ $DOMAIN todavía no existe en el DNS. Crea el registro A y espera unos minutos."; exit 1; fi
+if [ -n "$IP_SERVIDOR" ] && [ "$IP_DOMINIO" != "$IP_SERVIDOR" ]; then
+  echo "⚠ $DOMAIN apunta a $IP_DOMINIO, pero este servidor es $IP_SERVIDOR. Corrige el registro DNS."; exit 1; fi
 
 # El puerto 80 debe estar libre o ser de Nginx (si BunnyDJPOS lo usa directo, avisa y no sigue)
 if ss -ltnp | grep -E ':80\s' | grep -vq nginx; then
@@ -80,10 +90,11 @@ ln -sf /etc/nginx/sites-available/plaza-local /etc/nginx/sites-enabled/plaza-loc
 nginx -t
 systemctl reload nginx
 
-echo "▶ Certificado HTTPS (Let's Encrypt). Te pedirá un correo y aceptar los términos."
-certbot --nginx -d "$DOMAIN" --redirect
+echo "▶ Certificado HTTPS (Let's Encrypt)"
+certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email --redirect \
+  || { echo "⚠ certbot falló. Revisa el DNS y repite: sudo certbot --nginx -d $DOMAIN"; exit 1; }
 
 echo
-echo "✅ Servidor listo. Ahora, como $APP_USER:"
-echo "   1) Completa PLAZA_WHATSAPP y las llaves de Bold en $ENV_FILE  (nano $ENV_FILE)"
-echo "   2) bash ~/plaza-local/deploy.sh"
+echo "✅ Servidor listo. Ahora:"
+echo "   1) Completa PLAZA_WHATSAPP y las llaves de Bold:  sudo nano $ENV_FILE"
+echo "   2) Publica:  sudo -H -u $APP_USER bash $APP_DIR/deploy.sh"
