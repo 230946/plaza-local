@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { CATEGORIES, limitsOf, TRIAL_DAYS, ZONE_COOKIE, ZONES } from "@/lib/constants";
+import { CATEGORIES, limitsOf, TRIAL_DAYS, ZONES } from "@/lib/constants";
+import { postCardSelect } from "@/lib/posts";
+import { clientZone, isZone } from "@/lib/zone";
+import { PostCard } from "@/components/PostCard";
 import { isOpen } from "@/lib/format";
 import { BusinessCard, type CardData } from "@/components/BusinessCard";
 import { MyPlaza } from "@/components/MyPlaza";
@@ -50,11 +52,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 60);
   const cat = CATEGORIES.includes(sp.cat as never) ? sp.cat : undefined;
-  // Zona del cliente: la de la URL o la que eligió antes (cookie). "todas" = sin filtro.
-  const isZone = (z?: string) => ZONES.includes(z as never);
-  const saved = decodeURIComponent((await cookies()).get(ZONE_COOKIE)?.value ?? "");
-  const zona = isZone(sp.zona) ? sp.zona : !sp.zona && isZone(saved) ? saved : undefined;
-  const zoneChosen = !!zona || saved === "todas";
+  // Municipio del cliente: el de la URL o el que eligió antes (cookie)
+  const { zona, chosen: zoneChosen } = await clientZone(sp.zona);
   const filtering = !!(q || cat);
 
   const where: Prisma.BusinessWhereInput = {
@@ -74,10 +73,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   };
 
   const now = new Date();
-  const [rows, allRows, productCount] = await Promise.all([
+  const [rows, allRows, productCount, vida] = await Promise.all([
     prisma.business.findMany({ where, orderBy: { createdAt: "desc" }, select, take: 120 }),
     prisma.business.findMany({ where: { active: true }, orderBy: { createdAt: "desc" }, select, take: 200 }),
     prisma.product.count({ where: { available: true, business: { active: true, ...(zona ? { zone: zona } : {}) } } }),
+    prisma.post.findMany({
+      where: { published: true, ...(zona ? { zone: { in: [zona, "Todos"] } } : {}) },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+      select: postCardSelect,
+    }),
   ]);
   // Destacados primero, luego los abiertos
   const rank = (c: CardData) => Number(!!c.featured) * 2 + Number(!!c.open);
@@ -253,6 +258,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
           </div>
         </div>
       </section>
+
+      {vida.length > 0 && (
+        <section className="band vida-sec">
+          <div className="wrap">
+            <div className="head">
+              <div className="rail-head" style={{ margin: 0 }}>
+                <h2>🌴 Vida en {zona ?? "tu municipio"}</h2>
+                <p className="small">Noticias, eventos y planes</p>
+              </div>
+              <Link className="btn ghost" href="/vida">Ver todo →</Link>
+            </div>
+            <div className="posts">
+              {vida.map((p) => <PostCard key={p.slug} p={p} />)}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="band how">
         <div className="wrap">

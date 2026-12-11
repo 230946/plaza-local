@@ -2,6 +2,10 @@
 export const TRIAL_DAYS = 15;
 
 export const ZONES = ["Girardot", "Flandes", "Ricaurte", "Melgar"] as const;
+/** Tipos de publicación de "Vida en el municipio". */
+export const POST_KINDS = ["Noticias", "Eventos", "Planes"] as const;
+export const POST_KIND_ICON: Record<string, string> = { Noticias: "📰", Eventos: "🎉", Planes: "🌴" };
+
 /** Cookie donde se recuerda el municipio que eligió el cliente ("todas" = sin filtro). */
 export const ZONE_COOKIE = "pl_zona";
 /** "Girardot, Flandes, Ricaurte y Melgar" (para textos). */

@@ -109,3 +109,21 @@ model Payment {
 
   @@index([businessId])
 }
+
+/// "Vida en el municipio": noticias, eventos y planes que publica el administrador de Plaza Local.
+model Post {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  summary     String    @default("")
+  body        String    @default("")
+  kind        String    @default("Noticias") // Noticias | Eventos | Planes
+  zone        String    @default("Todos")    // un municipio de ZONES o "Todos"
+  coverUrl    String?
+  eventDate   DateTime?                      // solo para eventos
+  published   Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([published, zone, createdAt])
+}

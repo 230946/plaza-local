@@ -442,4 +442,45 @@ fieldset[hidden] { display: none; }
 .soon-zones a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); font-weight: 700; text-decoration: none; transition: border-color .15s, transform .15s; }
 .soon-zones a:hover { border-color: var(--coral); transform: translateY(-2px); }
 .soon-zones small { font-weight: 500; color: var(--mut); }
+
+/* ===== Vida en el municipio ===== */
+@media (max-width: 600px) { .site-header nav a.l.vida-l { display: inline-flex; padding: 10px 8px; } .logo-txt small { display: none; } }
+.vida-hero { position: relative; isolation: isolate; overflow: hidden; color: #fff; padding: clamp(40px, 7vw, 90px) max(5vw, 16px) clamp(28px, 4vw, 48px); background: linear-gradient(135deg, #0b3d5c, #0f4d3a 55%, #10212d); }
+.vida-hero .hero2-glow { opacity: .4; }
+.vida-hero h1 { font-size: clamp(38px, 6vw, 68px); font-weight: 800; letter-spacing: -.02em; margin: 14px 0 0; }
+.vida-hero .lead { max-width: 52ch; font-size: 17px; opacity: .9; margin: 12px 0 22px; }
+.vida-kinds a { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .25); color: #fff; }
+.vida-kinds a[aria-current="true"] { background: #ffc727; border-color: #ffc727; color: #10212d; }
+.vida-sec { background: linear-gradient(180deg, color-mix(in srgb, #2ee87a 8%, var(--bg)), var(--bg)); }
+.posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.post { position: relative; background: var(--card); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 10px rgb(0 0 0 / .07); transition: transform .2s, box-shadow .2s; }
+.post:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgb(0 0 0 / .15); }
+.post-cv { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, #0f4d3a, #0b3d5c); overflow: hidden; }
+.post-cv img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.post:hover .post-cv img { transform: scale(1.06); }
+.post-ph { display: grid; place-items: center; height: 100%; font-size: 56px; }
+.post-kind { position: absolute; left: 10px; top: 10px; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: rgb(255 255 255 / .92); color: #10212d; }
+.post-b { padding: 14px 16px 18px; display: grid; gap: 6px; }
+.post-b h3 { font-size: 19px; font-weight: 800; }
+.post-b h3 a { text-decoration: none; }
+.post-b h3 a::after { content: ""; position: absolute; inset: 0; }
+.post-b p { margin: 0; color: var(--mut); font-size: 14.5px; }
+.post-meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px !important; font-weight: 600; }
+.post-when { color: var(--err); }
+.post.big { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.post.big .post-cv { aspect-ratio: auto; min-height: 280px; }
+.post.big .post-b { align-content: center; padding: 24px 28px; }
+.post.big h3 { font-size: clamp(22px, 2.6vw, 32px); }
+@media (max-width: 760px) { .post.big { grid-template-columns: 1fr; } .post.big .post-cv { min-height: 0; aspect-ratio: 16 / 9; } }
+.rail .post { width: 100%; }
+
+/* artículo */
+.art-cv { max-height: 52vh; overflow: hidden; }
+.art-cv img { width: 100%; height: 100%; max-height: 52vh; object-fit: cover; display: block; }
+.art-in { max-width: 720px; margin: 0 auto; padding: 28px 16px 40px; font-size: 17.5px; line-height: 1.7; }
+.art-in h1 { font-size: clamp(30px, 4.6vw, 46px); font-weight: 800; letter-spacing: -.01em; margin: 10px 0 12px; }
+.art-meta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--mut); margin: 0; }
+.art-when { display: inline-block; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--coral), #ff2d75); padding: 6px 14px; border-radius: 12px; margin: 0 0 6px; }
+.art-lead { font-size: 20px; font-weight: 500; color: var(--ink); }
+.art-cta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 28px; padding: 16px 18px; border-radius: 16px; background: color-mix(in srgb, var(--sun) 22%, var(--card)); font-weight: 600; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

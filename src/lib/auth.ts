@@ -69,3 +69,60 @@ async function ownedIds(): Promise<string[]> {
 export async function isOwner(businessId: string) {
   return (await ownedIds()).includes(businessId);
 }
+
+// ---- Administrador de Plaza Local (publica "Vida en el municipio") ----
+const ADMIN_COOKIE = "pl_admin";
+// Firma separada de la del dueño (prefijo distinto), para que una cookie nunca sirva por la otra
+const signAdmin = (value: string) => sign(`plaza-admin:${value}`);
+
+/** Compara con ADMIN_PASSWORD del .env sin revelar nada por el tiempo de respuesta. */
+export function checkAdminPassword(input: string) {
+  const real = process.env.ADMIN_PASSWORD ?? "";
+  if (real.length < 10) return false; // sin contraseña configurada (o muy corta) no hay acceso
+  const a = createHmac("sha256", secret()).update(input).digest();
+  const b = createHmac("sha256", secret()).update(real).digest();
+  return timingSafeEqual(a, b);
+}
+
+export const adminEnabled = () => (process.env.ADMIN_PASSWORD ?? "").length >= 10;
+
+export async function grantAdmin() {
+  const exp = Math.floor(Date.now() / 1000) + MAX_AGE;
+  const value = `admin|${exp}`;
+  (await cookies()).set(ADMIN_COOKIE, `${value}|${signAdmin(value)}`, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: MAX_AGE,
+    path: "/",
+  });
+}
+
+export async function revokeAdmin() {
+  (await cookies()).delete(ADMIN_COOKIE);
+}
+
+export async function isAdmin() {
+  if (!adminEnabled()) return false;
+  const raw = (await cookies()).get(ADMIN_COOKIE)?.value;
+  if (!raw) return false;
+  const [who, exp, mac] = raw.split("|");
+  if (who !== "admin" || !exp || !mac) return false;
+  const a = Buffer.from(mac);
+  const b = Buffer.from(signAdmin(`${who}|${exp}`));
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
+  return Number(exp) > Date.now() / 1000;
+}
+
+// Límite de intentos de la contraseña de administrador: 5 cada 15 minutos por IP
+const tries = new Map<string, { n: number; until: number }>();
+export function adminLoginBlocked(ip: string) {
+  const t = tries.get(ip);
+  return !!t && t.n >= 5 && t.until > Date.now();
+}
+export function adminLoginFailed(ip: string) {
+  const t = tries.get(ip);
+  const fresh = !t || t.until < Date.now();
+  tries.set(ip, { n: fresh ? 1 : t.n + 1, until: Date.now() + 15 * 60_000 });
+}
+export const adminLoginOk = (ip: string) => tries.delete(ip);

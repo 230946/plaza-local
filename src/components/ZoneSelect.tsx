@@ -36,6 +36,7 @@ export function ZoneSelect({ value, zones }: { value: string; zones: string[] })
 /** "📍 Girardot ▾" dentro de la portada: el cliente elige dónde está y la página se ajusta a su zona. */
 export function ZonePicker({ value, chosen, zones }: { value: string; chosen: boolean; zones: string[] }) {
   const router = useRouter();
+  const pathname = usePathname();
   const params = useSearchParams();
   return (
     <span className="zone-pick">
@@ -50,7 +51,7 @@ export function ZonePicker({ value, chosen, zones }: { value: string; chosen: bo
           if (z) p.set("zona", z);
           else p.delete("zona");
           const qs = p.toString();
-          router.push(qs ? `/?${qs}` : "/");
+          router.push(`${pathname}${qs ? `?${qs}` : ""}`);
           router.refresh();
         }}
       >

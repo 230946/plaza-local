@@ -59,7 +59,9 @@ Si algo no cuadra (DNS, puerto ocupado), se detiene **sin cambiar nada** y dice 
 ```bash
 sudo nano /home/bunnyburgerdj/plaza-local/.env
 ```
-Llena `PLAZA_WHATSAPP` (tu número) y las llaves de Bold (`BOLD_API_KEY`, `BOLD_SECRET_KEY`).
+Llena `PLAZA_WHATSAPP` (tu número), las llaves de Bold (`BOLD_API_KEY`, `BOLD_SECRET_KEY`) y
+`ADMIN_PASSWORD` (mínimo 10 caracteres): es la contraseña para publicar en «Vida en el municipio» desde
+`https://plaza.djmpos.com/admin`. Si ya tenías el `.env`, agrega la línea `ADMIN_PASSWORD="tu-contraseña"`.
 Guardar: `Ctrl+O`, `Enter`, `Ctrl+X`. **Nunca subas este archivo a GitHub.**
 
 ### 6. Publicar

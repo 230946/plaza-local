@@ -74,6 +74,8 @@ DATABASE_URL="$DB_URL"
 AUTH_SECRET="$(openssl rand -hex 32)"
 NEXT_PUBLIC_SITE_URL="https://$DOMAIN"
 UPLOAD_DIR="$UPLOADS"
+# Contraseña del administrador (publica «Vida en el municipio» en /admin). Cámbiala por una tuya.
+ADMIN_PASSWORD="$(openssl rand -base64 18 | tr -d '/+=')"
 # Tu WhatsApp real (para ayuda en pagos)
 PLAZA_WHATSAPP=""
 # Bold · Botón de pagos (llaves de pruebas primero)
