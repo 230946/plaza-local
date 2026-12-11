@@ -1,0 +1,27 @@
+#!/bin/bash
+# Plaza Local · revisa GitHub y publica solo si hay cambios nuevos en main.
+# Lo corre cada 2 minutos el temporizador plaza-vigilar.timer (como bunnyburgerdj).
+# Historial: ~/plaza-deploy.log
+set -u
+APP="$HOME/plaza-local"
+cd "$APP" 2>/dev/null || exit 0
+[ -d .git ] || exit 0
+
+# Uno a la vez (un build puede tardar varios minutos)
+exec 9>"$HOME/.plaza-vigilar.lock"
+flock -n 9 || exit 0
+
+git fetch -q origin main 2>/dev/null || exit 0
+NUEVO="$(git rev-parse origin/main)"
+[ "$NUEVO" = "$(git rev-parse HEAD)" ] && exit 0
+# Si esta misma versión ya falló, no reintenta en bucle: espera el próximo push
+[ "$(cat "$HOME/.plaza-fallido" 2>/dev/null)" = "$NUEVO" ] && exit 0
+
+echo "===== $(date '+%F %T') Publicando $(git log -1 --format='%h %s' "$NUEVO")"
+if bash "$APP/deploy.sh"; then
+  rm -f "$HOME/.plaza-fallido"
+  echo "===== $(date '+%F %T') ✅ Publicado"
+else
+  echo "$NUEVO" > "$HOME/.plaza-fallido"
+  echo "===== $(date '+%F %T') ❌ Falló. Corrige, haz commit y push otra vez."
+fi

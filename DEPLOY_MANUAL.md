@@ -76,31 +76,38 @@ producción en el `.env` y vuelve a correr el paso 6.
 
 ---
 
-## Actualizar (cada vez que haya cambios)
+## Actualizar: commit y push (se publica solo)
 
-**Preparación (una sola vez, en el SSH):** instala el comando corto `plaza-actualizar`:
-```bash
-sudo install -m 755 /home/bunnyburgerdj/plaza-local/deploy/plaza-actualizar /usr/local/bin/
-```
+El servidor revisa GitHub cada 2 minutos. Si hay cambios nuevos en `main`, los publica solo
+(baja el código, compila y reinicia). Si una versión falla, la de antes sigue funcionando y no reintenta
+hasta el siguiente push.
 
-### Opción A · Un clic desde tu PC
-En la terminal de VS Code:
+**En VS Code:** panel **Control de código fuente** (`Ctrl+Shift+G`) → escribe el mensaje → **Confirmar** → **Sincronizar cambios**.
+O en la terminal:
 ```powershell
-cd C:\Users\jlman\git\plaza-local
-npm run publicar
+git add .
+git commit -m "descripción del cambio"
+git push
 ```
-Guarda los cambios, crea el paquete, lo sube y lo publica. Usa la llave SSH `bunnydjpos_deploy` de tu PC;
-si dice que no pudo entrar, usa la opción B.
 
-### Opción B · Desde el SSH del navegador
-1. En tu PC: `npm run empaquetar` (crea `plaza-local.tar.gz`).
-2. En el SSH: **Subir archivo** → `plaza-local.tar.gz`.
-3. Escribe:
+Ver qué se publicó (en el SSH):
+```bash
+sudo tail -n 40 /home/bunnyburgerdj/plaza-deploy.log
+```
+
+### Conectar con GitHub (una sola vez)
+1. **En VS Code:** panel **Control de código fuente** → **Publicar en GitHub** → elige **repositorio privado**,
+   nombre `plaza-local`. VS Code te pide iniciar sesión en GitHub por el navegador (no hace falta recordar la contraseña
+   si ya tienes la sesión abierta en el navegador).
+2. **En el SSH** (cambia `230946` si tu usuario de GitHub es otro):
    ```bash
-   plaza-actualizar
+   sudo bash /home/bunnyburgerdj/plaza-local/deploy/conectar-github.sh 230946/plaza-local
    ```
+   Muestra una llave: pégala en GitHub → repositorio `plaza-local` → **Settings → Deploy keys → Add deploy key**
+   (sin «Allow write access»), vuelve al SSH y presiona Enter.
 
-El paquete usado queda guardado en `~/plaza-anteriores/` por si hay que volver atrás.
+### Sin GitHub (plan B)
+En tu PC `npm run empaquetar`; en el SSH **Subir archivo** → `plaza-local.tar.gz` y escribe `plaza-actualizar`.
 
 ---
 
