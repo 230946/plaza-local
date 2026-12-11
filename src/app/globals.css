@@ -371,4 +371,8 @@ fieldset[hidden] { display: none; }
 .zone-pick select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 99px; padding: 4px 30px 4px 10px; font-weight: 800; color: #10212d; background: #ffc727 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2310212d' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center / 11px; cursor: pointer; min-height: 32px; }
 .zone-pick select:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .zone-pick option { color: #10212d; background: #fff; }
+
+/* pie de página */
+.site-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 22px max(5vw, 16px) 90px; font-size: 13px; color: var(--mut); border-top: 1px solid var(--line); }
+.site-footer a { color: var(--mut); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
