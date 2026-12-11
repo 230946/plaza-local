@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { CATEGORIES, limitsOf, PLANS, TRIAL_DAYS, ZONES, ZONES_TEXT } from "@/lib/constants";
+import { CATEGORIES, limitsOf, TRIAL_DAYS, ZONES, ZONES_TEXT } from "@/lib/constants";
 import { isOpen } from "@/lib/format";
 import { BusinessCard, type CardData } from "@/components/BusinessCard";
 import { MyPlaza } from "@/components/MyPlaza";
@@ -240,40 +240,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
         </div>
       </section>
 
-      <section className="band biz-sec" id="planes">
-        <div className="biz-glow" aria-hidden="true" />
-        <div className="wrap">
-          <p className="kicker">¿Tienes un negocio?</p>
-          <h2>Impulsa tu negocio en internet en tan solo minutos</h2>
-          <p className="lead">
-            Sube tu menú desde el celular y recibe pedidos por WhatsApp, sin comisiones. Tus clientes te encuentran, ven tus
-            precios y te escriben directo.
-          </p>
-          <div className="plans">
-            {PLANS.map((p) => (
-              <div key={p.id} className={`plan${p.highlight ? " hl" : ""}`}>
-                {p.highlight && <span className="badge">Más elegido</span>}
-                <h3>{p.name}</h3>
-                <div className="pr">
-                  {p.price} <small>{p.period}</small>
-                </div>
-                {p.extra && <p style={{ margin: "-6px 0 0", fontWeight: 600 }}>{p.extra}</p>}
-                <ul>
-                  {p.features.map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ul>
-                <Link className="btn" href={`/crear?plan=${p.id}`}>{p.cta}</Link>
-              </div>
-            ))}
+      <section className="band biz-cta">
+        <div className="wrap biz-cta-in">
+          <div>
+            <p className="kicker">¿Tienes un negocio?</p>
+            <h2>Aparece en Plaza Local y recibe pedidos por WhatsApp</h2>
+            <p className="small">Sin comisiones por pedido. Pruébalo {TRIAL_DAYS} días gratis.</p>
           </div>
-          <p style={{ marginTop: 18 }}>
-            <b>Prueba el plan Local {TRIAL_DAYS} días gratis, sin tarjeta.</b> Sin costo de implementación: te registras y publicas hoy mismo.
-            ¿Prefieres que te lo montemos? Montaje opcional por $99.900.
-          </p>
-          <p style={{ marginTop: 18 }}>
-            <Link className="btn hot" href="/crear">Crear mi página</Link>
-          </p>
+          <Link className="btn hot" href="/comerciantes">Conoce cómo funciona</Link>
         </div>
       </section>
     </main>
