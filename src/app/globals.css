@@ -431,4 +431,15 @@ fieldset[hidden] { display: none; }
 .sup-input .btn { width: 44px; padding: 0; }
 @media (max-width: 520px) { .sup-fab span { display: none; } .sup-fab { padding: 0; width: 56px; justify-content: center; } }
 .sup-link.wa { color: #1f9d55; }
+
+/* "Próximamente" (municipio sin negocios todavía) */
+.empty:has(.soon) { border-style: solid; border-color: transparent; background: radial-gradient(600px 220px at 50% 0%, color-mix(in srgb, var(--sun) 22%, transparent), transparent), var(--card); box-shadow: 0 2px 12px rgb(0 0 0 / .06); }
+.soon { display: grid; justify-items: center; gap: 10px; max-width: 520px; margin: 0 auto; }
+.soon-badge { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #fff; padding: 7px 16px; border-radius: 99px; background: linear-gradient(90deg, #ffc727, #ff5a3c 50%, #ff2d75); background-size: 200% auto; animation: shine 4s linear infinite; box-shadow: 0 8px 20px rgb(255 90 60 / .3); }
+.soon h3 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 800; color: var(--ink); }
+.soon p { margin: 0; }
+.soon-zones { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.soon-zones a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); font-weight: 700; text-decoration: none; transition: border-color .15s, transform .15s; }
+.soon-zones a:hover { border-color: var(--coral); transform: translateY(-2px); }
+.soon-zones small { font-weight: 500; color: var(--mut); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

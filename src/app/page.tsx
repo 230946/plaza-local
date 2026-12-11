@@ -89,6 +89,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   // "Nuevo": creados en los últimos 14 días, solo si son pocos (si casi todos son nuevos, la etiqueta no dice nada)
   const recentSlugs = allRows.filter((b) => now.getTime() - b.createdAt.getTime() < 14 * 864e5).map((b) => b.slug);
   const fresh = recentSlugs.length <= all.length / 3 ? recentSlugs : [];
+  // Municipios que sí tienen negocios (para sugerirlos cuando el elegido aún no tiene)
+  const otherZones = ZONES.filter((z) => z !== zona)
+    .map((z) => [z, all.filter((b) => b.zone === z).length] as const)
+    .filter(([, n]) => n > 0);
   const perCat = Object.fromEntries(CATEGORIES.map((c) => [c, near.filter((b) => b.category === c).length]));
 
   return (
@@ -193,7 +197,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
             <div>
               <h2>{filtering ? "Resultados" : zona ? `Negocios en ${zona}` : "Todos los negocios"}</h2>
               <p className="small">
-                {list.length} {list.length === 1 ? "negocio" : "negocios"}
+                {!list.length && !filtering ? "Próximamente" : <>{list.length} {list.length === 1 ? "negocio" : "negocios"}</>}
                 {cat ? ` de ${cat}` : ""}
                 {zona ? ` en ${zona}` : ""}
                 {q ? ` para “${q}”` : ""}
@@ -226,11 +230,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
                     No encontramos negocios con esa búsqueda. Prueba otra palabra o cambia el municipio.
                   </>
                 ) : (
-                  <>
-                    <p style={{ fontSize: 40, margin: 0 }}>🏪</p>
-                    <p style={{ margin: "0 0 14px" }}>{zona ? `Muy pronto verás aquí los negocios de ${zona}.` : "Muy pronto verás aquí los negocios de tu ciudad."} ¿Tienes uno? Sé de los primeros.</p>
-                    <Link className="btn hot" href="/crear">Crear mi página gratis</Link>
-                  </>
+                  <div className="soon">
+                    <span className="soon-badge">Próximamente</span>
+                    <h3>{zona ? `Los negocios de ${zona} vienen en camino` : "Los negocios de tu ciudad vienen en camino"}</h3>
+                    <p>Estamos sumando restaurantes, antojos y tiendas. Muy pronto podrás ver sus menús y pedir por WhatsApp.</p>
+                    {otherZones.length > 0 && (
+                      <>
+                        <p className="small">Mientras tanto, explora:</p>
+                        <div className="soon-zones">
+                          {otherZones.map(([z, n]) => (
+                            <Link key={z} href={`/?zona=${encodeURIComponent(z)}#explorar`}>
+                              📍 {z} <small>{n} {n === 1 ? "negocio" : "negocios"}</small>
+                            </Link>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
                 )}
               </div>
             )}
