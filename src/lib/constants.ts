@@ -4,6 +4,8 @@ export const TRIAL_DAYS = 15;
 export const ZONES = ["Girardot", "Flandes", "Ricaurte", "Melgar"] as const;
 /** Tipos de publicación de "Vida en el municipio". */
 export const POST_KINDS = ["Noticias", "Eventos", "Planes"] as const;
+/** Lo que publican los comerciantes (las noticias quedan para el administrador). */
+export const MERCHANT_POST_KINDS = ["Eventos", "Planes"] as const;
 export const POST_KIND_ICON: Record<string, string> = { Noticias: "📰", Eventos: "🎉", Planes: "🌴" };
 
 /** Cookie donde se recuerda el municipio que eligió el cliente ("todas" = sin filtro). */
@@ -53,7 +55,7 @@ export const PLANS: {
     price: "$0",
     period: "/ mes",
     cta: "Empezar gratis",
-    features: ["Página con logo, portada y redes", "Botones de WhatsApp, llamada y mapa", "Hasta 10 productos y 3 fotos", "Cuántas personas ven tu página"],
+    features: ["Página con logo, portada y redes", "Botones de WhatsApp, llamada y mapa", "Hasta 10 productos y 3 fotos", "Cuántas personas ven tu página", "1 evento o plan en Vida local"],
   },
   {
     id: "local",
@@ -68,6 +70,7 @@ export const PLANS: {
       "Productos y fotos ilimitados",
       "Pedidos con carrito a WhatsApp",
       "Estadísticas de pedidos y lo más pedido",
+      "Hasta 5 eventos o planes en Vida local",
     ],
   },
   {
@@ -76,7 +79,7 @@ export const PLANS: {
     price: "$79.900",
     period: "/ mes",
     cta: "Elegir Destacado",
-    features: ["Todo lo del plan Local", "Primero en su categoría y en el inicio", "Banner en temporada y puentes festivos"],
+    features: ["Todo lo del plan Local", "Primero en su categoría y en el inicio", "Banner en temporada y puentes festivos", "Hasta 20 eventos o planes en Vida local"],
   },
 ];
 
@@ -95,6 +98,8 @@ export type PlanLimits = {
   qr: boolean;
   /** Primero en su categoría y en el inicio. */
   featured: boolean;
+  /** Publicaciones visibles a la vez en «Vida en el municipio». */
+  maxPosts: number;
 };
 
 /**
@@ -102,9 +107,9 @@ export type PlanLimits = {
  * Los límites se aplican al mostrar: nada se borra, así al subir de plan todo aparece de inmediato.
  */
 export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
-  vitrina: { maxProducts: 10, maxPhotos: 3, sections: false, cart: false, stats: false, qr: false, featured: false },
-  local: { maxProducts: null, maxPhotos: null, sections: true, cart: true, stats: true, qr: true, featured: false },
-  destacado: { maxProducts: null, maxPhotos: null, sections: true, cart: true, stats: true, qr: true, featured: true },
+  vitrina: { maxProducts: 10, maxPhotos: 3, sections: false, cart: false, stats: false, qr: false, featured: false, maxPosts: 1 },
+  local: { maxProducts: null, maxPhotos: null, sections: true, cart: true, stats: true, qr: true, featured: false, maxPosts: 5 },
+  destacado: { maxProducts: null, maxPhotos: null, sections: true, cart: true, stats: true, qr: true, featured: true, maxPosts: 20 },
 };
 
 export const isPlanId = (v: unknown): v is PlanId => PLANS.some((p) => p.id === v);

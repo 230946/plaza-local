@@ -483,4 +483,5 @@ fieldset[hidden] { display: none; }
 .art-when { display: inline-block; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--coral), #ff2d75); padding: 6px 14px; border-radius: 12px; margin: 0 0 6px; }
 .art-lead { font-size: 20px; font-weight: 500; color: var(--ink); }
 .art-cta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 28px; padding: 16px 18px; border-radius: 16px; background: color-mix(in srgb, var(--sun) 22%, var(--card)); font-weight: 600; font-size: 16px; }
+.post-by { font-size: 13px !important; font-weight: 700; color: var(--ink) !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

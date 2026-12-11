@@ -1,11 +1,14 @@
 "use server";
 
+import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { checkPin, grantOwner, isOwner, revokeOwner } from "@/lib/auth";
-import { onlyDigits } from "@/lib/format";
+import { onlyDigits, slugify } from "@/lib/format";
+import { fromLocalInput } from "@/lib/posts";
+import { saveImage } from "@/lib/uploads";
 import { redirect } from "next/navigation";
-import { limitsOf, PAY_OPTIONS } from "@/lib/constants";
+import { limitsOf, MERCHANT_POST_KINDS, PAY_OPTIONS } from "@/lib/constants";
 import { activatePayment, boldKeys, canSimulatePayments, newOrderId } from "@/lib/payments";
 
 export type PinState = { error?: string };
@@ -116,4 +119,62 @@ export async function addProduct(slug: string, fd: FormData) {
     },
   });
   refresh(slug);
+}
+
+// ---- «Vida en el municipio»: el comerciante publica sus eventos y planes (salen de una vez) ----
+
+/** Publica un evento o plan del negocio. Vuelve al panel con ?vida=ok o ?vida=<error>. */
+export async function addPost(slug: string, fd: FormData) {
+  const id = await ownBusiness(slug);
+  const back = (msg: string): never => redirect(`/negocio/${slug}/admin?vida=${encodeURIComponent(msg)}#vida`);
+  const b = await prisma.business.findUnique({
+    where: { id },
+    select: { zone: true, plan: true, trialEndsAt: true, planUntil: true, _count: { select: { posts: { where: { published: true } } } } },
+  });
+  if (!b) back("No encontré tu negocio.");
+  const max = limitsOf(b!).maxPosts;
+  if (b!._count.posts >= max) back(`Tu plan permite ${max} ${max === 1 ? "publicación" : "publicaciones"} a la vez. Borra una o mejora tu plan.`);
+
+  const title = String(fd.get("title") ?? "").trim();
+  const summary = String(fd.get("summary") ?? "").trim();
+  const body = String(fd.get("body") ?? "").trim();
+  const kind = String(fd.get("kind") ?? "");
+  const eventRaw = String(fd.get("eventDate") ?? "");
+  if (title.length < 4 || title.length > 120) back("El título debe tener entre 4 y 120 caracteres.");
+  if (summary.length > 240) back("El resumen debe tener máximo 240 caracteres.");
+  if (body.length > 4000) back("El texto es muy largo (máximo 4.000 caracteres).");
+  if (!MERCHANT_POST_KINDS.includes(kind as never)) back("Elige si es un evento o un plan.");
+  const eventDate = eventRaw ? fromLocalInput(eventRaw) : null;
+  if (kind === "Eventos" && !eventDate) back("Los eventos necesitan fecha y hora.");
+  if (eventDate && eventDate.getTime() < Date.now() - 3600_000) back("La fecha del evento ya pasó.");
+
+  let coverUrl: string | null = null;
+  try {
+    coverUrl = await saveImage(fd.get("cover") as File | null);
+  } catch (e) {
+    back(e instanceof Error ? e.message : "No pude guardar la foto.");
+  }
+
+  const postSlug = `${slugify(title).slice(0, 60)}-${randomBytes(2).toString("hex")}`;
+  await prisma.post.create({
+    data: {
+      slug: postSlug, title, summary, body, kind, coverUrl, businessId: id, zone: b!.zone,
+      eventDate: kind === "Eventos" ? eventDate : null, published: true,
+    },
+  });
+  refreshVida(slug);
+  redirect(`/negocio/${slug}/admin?vida=ok#vida`);
+}
+
+export async function removePost(slug: string, fd: FormData) {
+  const id = await ownBusiness(slug);
+  await prisma.post.deleteMany({ where: { id: String(fd.get("id") ?? ""), businessId: id } });
+  refreshVida(slug);
+  redirect(`/negocio/${slug}/admin?vida=borrada#vida`);
+}
+
+function refreshVida(slug: string) {
+  refresh(slug);
+  revalidatePath("/");
+  revalidatePath("/vida");
 }

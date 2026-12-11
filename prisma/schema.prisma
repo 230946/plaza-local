@@ -46,6 +46,7 @@ model Business {
   gallery  GalleryImage[]
   daily    DailyStat[]
   payments Payment[]
+  posts    Post[]
 
   @@index([category])
   @@index([zone])
@@ -124,6 +125,10 @@ model Post {
   published   Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  /// Si lo publicó un comerciante desde su panel (null = administrador de Plaza Local)
+  businessId  String?
+  business    Business? @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   @@index([published, zone, createdAt])
+  @@index([businessId])
 }

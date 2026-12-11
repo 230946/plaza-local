@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
-import { dateLabel, eventLabel, kindIcon, paragraphs, postCardSelect } from "@/lib/posts";
+import { dateLabel, eventLabel, kindIcon, paragraphs, postCardSelect, visiblePost } from "@/lib/posts";
 import { PostCard } from "@/components/PostCard";
 
 export const dynamic = "force-dynamic";
@@ -12,19 +12,20 @@ type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const p = await prisma.post.findUnique({ where: { slug }, select: { title: true, summary: true, coverUrl: true, published: true } });
-  if (!p || !p.published) return {};
+  const p = await prisma.post.findUnique({ where: { slug, ...visiblePost }, select: { title: true, summary: true, coverUrl: true } });
+  if (!p) return {};
   return { title: p.title, description: p.summary, openGraph: p.coverUrl ? { images: [p.coverUrl] } : undefined };
 }
 
 export default async function PostPage({ params }: Params) {
   const { slug } = await params;
-  const p = await prisma.post.findUnique({ where: { slug } });
-  if (!p || (!p.published && !(await isAdmin()))) notFound();
+  const p = await prisma.post.findUnique({ where: { slug }, include: { business: { select: { name: true, slug: true, active: true } } } });
+  const visible = !!p && p.published && (!p.business || p.business.active);
+  if (!p || (!visible && !(await isAdmin()))) notFound();
 
   const zoneName = p.zone === "Todos" ? "la región" : p.zone;
   const more = await prisma.post.findMany({
-    where: { published: true, slug: { not: p.slug }, zone: p.zone === "Todos" ? undefined : { in: [p.zone, "Todos"] } },
+    where: { ...visiblePost, slug: { not: p.slug }, zone: p.zone === "Todos" ? undefined : { in: [p.zone, "Todos"] } },
     orderBy: { createdAt: "desc" },
     take: 3,
     select: postCardSelect,
@@ -44,18 +45,26 @@ export default async function PostPage({ params }: Params) {
             <span className="chip">{kindIcon(p.kind)} {p.kind.toUpperCase()}</span>
             <span>📍 {p.zone === "Todos" ? "Toda la región" : p.zone}</span>
             <span>{dateLabel(p.createdAt)}</span>
+            {p.business && <span>por <Link href={`/negocio/${p.business.slug}`}>{p.business.name}</Link></span>}
           </p>
           <h1>{p.title}</h1>
           {p.kind === "Eventos" && p.eventDate && <p className="art-when">🗓 {eventLabel(p.eventDate)}</p>}
           {p.summary && <p className="art-lead">{p.summary}</p>}
           {paragraphs(p.body).map((t, i) => <p key={i}>{t}</p>)}
-          {!p.published && <p className="chip">Oculta: solo tú la ves</p>}
-          <div className="art-cta">
-            <span>¿Antojo después del plan? Mira los negocios de {zoneName}.</span>
-            <Link className="btn hot" href={p.zone === "Todos" ? "/#explorar" : `/?zona=${encodeURIComponent(p.zone)}#explorar`}>
-              Ver negocios
-            </Link>
-          </div>
+          {!visible && <p className="chip">Oculta: solo tú la ves</p>}
+          {p.business ? (
+            <div className="art-cta">
+              <span>Publicado por <b>{p.business.name}</b>. Mira su menú y pide por WhatsApp.</span>
+              <Link className="btn hot" href={`/negocio/${p.business.slug}`}>Ver {p.business.name}</Link>
+            </div>
+          ) : (
+            <div className="art-cta">
+              <span>¿Antojo después del plan? Mira los negocios de {zoneName}.</span>
+              <Link className="btn hot" href={p.zone === "Todos" ? "/#explorar" : `/?zona=${encodeURIComponent(p.zone)}#explorar`}>
+                Ver negocios
+              </Link>
+            </div>
+          )}
         </div>
       </article>
 

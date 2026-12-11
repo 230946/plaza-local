@@ -76,6 +76,11 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
     a: "En tu panel, en los datos del negocio, ajustas horario, dirección y si haces domicilios. La etiqueta «Abierto/Cerrado» se calcula sola con tu horario.",
   },
   {
+    q: "¿Cómo publico un evento o promoción?", quick: true,
+    k: ["evento", "eventos", "promocion", "promo", "oferta", "publicar", "publico", "vida local", "vida en", "anunciar", "noticia", "fiesta", "musica"],
+    a: "En tu panel (con tu PIN) baja a «Vida en tu municipio» y toca «Publicar un evento o plan». Sale al instante en Vida local con enlace a tu página. Vitrina: 1 a la vez · Local: 5 · Destacado: 20.",
+  },
+  {
     q: "¿Cómo aparezco primero?",
     k: ["primero", "destacar", "arriba", "visibilidad", "mas visitas", "aparecer", "posicion"],
     a: "Con el plan Destacado tu negocio sale primero en tu categoría y en el carrusel «Los favoritos de la ciudad».",

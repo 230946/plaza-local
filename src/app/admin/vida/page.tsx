@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Vida en el municipio · Administrado
 export default async function AdminPosts({ searchParams }: { searchParams: Promise<{ ok?: string; borrada?: string }> }) {
   if (!(await isAdmin())) redirect("/admin");
   const sp = await searchParams;
-  const posts = await prisma.post.findMany({ orderBy: { createdAt: "desc" }, take: 200 });
+  const posts = await prisma.post.findMany({ orderBy: { createdAt: "desc" }, take: 200, include: { business: { select: { name: true } } } });
 
   return (
     <main className="band">
@@ -41,6 +41,7 @@ export default async function AdminPosts({ searchParams }: { searchParams: Promi
                   <span className="small">
                     {p.zone === "Todos" ? "Toda la región" : p.zone} · {p.kind}
                     {p.eventDate ? ` · ${eventLabel(p.eventDate)}` : ` · ${dateLabel(p.createdAt)}`}
+                    {p.business ? ` · por ${p.business.name}` : " · Plaza Local"}
                     {!p.published && " · OCULTA"}
                   </span>
                 </span>

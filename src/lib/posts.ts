@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { POST_KIND_ICON } from "@/lib/constants";
 
 export type PostCardData = {
@@ -9,11 +10,17 @@ export type PostCardData = {
   coverUrl: string | null;
   eventDate: Date | null;
   createdAt: Date;
+  /** El negocio que lo publicó (null = Plaza Local). */
+  business: { name: string; slug: string } | null;
 };
 
 export const postCardSelect = {
   slug: true, title: true, summary: true, kind: true, zone: true, coverUrl: true, eventDate: true, createdAt: true,
+  business: { select: { name: true, slug: true } },
 } as const;
+
+/** Publicaciones que ve el público: publicadas y, si son de un negocio, que ese negocio siga activo. */
+export const visiblePost = { published: true, OR: [{ businessId: null }, { business: { active: true } }] } satisfies Prisma.PostWhereInput;
 
 const TZ = "America/Bogota";
 

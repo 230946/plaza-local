@@ -24,6 +24,7 @@ export function PostCard({ p, big }: { p: PostCardData; big?: boolean }) {
           <Link href={`/vida/${p.slug}`}>{p.title}</Link>
         </h3>
         {p.summary && <p>{p.summary}</p>}
+        {p.business && <p className="post-by">🏪 {p.business.name}</p>}
       </div>
     </article>
   );

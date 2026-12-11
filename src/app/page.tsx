@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { CATEGORIES, limitsOf, TRIAL_DAYS, ZONES } from "@/lib/constants";
-import { postCardSelect } from "@/lib/posts";
+import { postCardSelect, visiblePost } from "@/lib/posts";
 import { clientZone, isZone } from "@/lib/zone";
 import { PostCard } from "@/components/PostCard";
 import { isOpen } from "@/lib/format";
@@ -78,7 +78,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
     prisma.business.findMany({ where: { active: true }, orderBy: { createdAt: "desc" }, select, take: 200 }),
     prisma.product.count({ where: { available: true, business: { active: true, ...(zona ? { zone: zona } : {}) } } }),
     prisma.post.findMany({
-      where: { published: true, ...(zona ? { zone: { in: [zona, "Todos"] } } : {}) },
+      where: { ...visiblePost, ...(zona ? { zone: { in: [zona, "Todos"] } } : {}) },
       orderBy: { createdAt: "desc" },
       take: 3,
       select: postCardSelect,

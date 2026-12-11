@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
 import { isOwner } from "@/lib/auth";
 import { PinForm } from "./PinForm";
+import { MerchantPosts } from "./MerchantPosts";
 import { ProductEditor } from "./ProductEditor";
 import { lock } from "./actions";
 import { effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
@@ -13,14 +14,17 @@ import { colombiaDay } from "@/lib/format";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel del dueño", robots: { index: false } };
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string }> };
 
 export default async function AdminPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { nuevo, pagado } = await searchParams;
+  const { nuevo, pagado, vida } = await searchParams;
   const b = await prisma.business.findUnique({
     where: { slug },
-    include: { products: { orderBy: [{ position: "asc" }, { createdAt: "asc" }] } },
+    include: {
+      products: { orderBy: [{ position: "asc" }, { createdAt: "asc" }] },
+      posts: { orderBy: { createdAt: "desc" }, select: { id: true, slug: true, title: true, kind: true, eventDate: true, published: true } },
+    },
   });
   if (!b) notFound();
 
@@ -172,6 +176,15 @@ export default async function AdminPage({ params, searchParams }: Props) {
         </div>
       </div>
       ) : unlock("El código QR y el menú con secciones")}
+
+      <MerchantPosts
+        slug={b.slug}
+        zone={b.zone}
+        posts={b.posts}
+        max={limits.maxPosts}
+        msg={vida}
+        upgradeHref={upgrades.length ? pay(upgrades[0].id) : null}
+      />
 
       <h3>Editar menú</h3>
       <ProductEditor

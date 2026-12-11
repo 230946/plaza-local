@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { POST_KINDS, ZONES } from "@/lib/constants";
-import { kindIcon, postCardSelect } from "@/lib/posts";
+import { kindIcon, postCardSelect, visiblePost } from "@/lib/posts";
 import { clientZone } from "@/lib/zone";
 import { PostCard } from "@/components/PostCard";
 import { ZonePicker } from "@/components/ZoneSelect";
@@ -20,7 +20,7 @@ export default async function Vida({ searchParams }: { searchParams: Promise<{ z
   const tipo = POST_KINDS.includes(sp.tipo as never) ? sp.tipo : undefined;
 
   const where: Prisma.PostWhereInput = {
-    published: true,
+    ...visiblePost,
     ...(zona ? { zone: { in: [zona, "Todos"] } } : {}),
     ...(tipo ? { kind: tipo } : {}),
   };
