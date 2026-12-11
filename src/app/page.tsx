@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { CATEGORIES, limitsOf, TRIAL_DAYS, ZONES, ZONES_TEXT } from "@/lib/constants";
+import { CATEGORIES, limitsOf, TRIAL_DAYS, ZONE_COOKIE, ZONES } from "@/lib/constants";
 import { isOpen } from "@/lib/format";
 import { BusinessCard, type CardData } from "@/components/BusinessCard";
 import { MyPlaza } from "@/components/MyPlaza";
-import { ZoneSelect } from "@/components/ZoneSelect";
+import { ZonePicker, ZoneSelect } from "@/components/ZoneSelect";
 
 export const dynamic = "force-dynamic";
 
@@ -49,8 +50,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 60);
   const cat = CATEGORIES.includes(sp.cat as never) ? sp.cat : undefined;
-  const zona = ZONES.includes(sp.zona as never) ? sp.zona : undefined;
-  const filtering = !!(q || cat || zona);
+  // Zona del cliente: la de la URL o la que eligió antes (cookie). "todas" = sin filtro.
+  const isZone = (z?: string) => ZONES.includes(z as never);
+  const saved = decodeURIComponent((await cookies()).get(ZONE_COOKIE)?.value ?? "");
+  const zona = isZone(sp.zona) ? sp.zona : !sp.zona && isZone(saved) ? saved : undefined;
+  const zoneChosen = !!zona || saved === "todas";
+  const filtering = !!(q || cat);
 
   const where: Prisma.BusinessWhereInput = {
     active: true,
@@ -72,18 +77,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   const [rows, allRows, productCount] = await Promise.all([
     prisma.business.findMany({ where, orderBy: { createdAt: "desc" }, select, take: 120 }),
     prisma.business.findMany({ where: { active: true }, orderBy: { createdAt: "desc" }, select, take: 200 }),
-    prisma.product.count({ where: { available: true, business: { active: true } } }),
+    prisma.product.count({ where: { available: true, business: { active: true, ...(zona ? { zone: zona } : {}) } } }),
   ]);
   // Destacados primero, luego los abiertos
   const rank = (c: CardData) => Number(!!c.featured) * 2 + Number(!!c.open);
   const list = rows.map((b) => toCard(b, now)).sort((a, b) => rank(b) - rank(a));
-  const all = allRows.map((b) => toCard(b, now));
-  const openNow = all.filter((b) => b.open);
-  const featured = all.filter((b) => b.featured);
+  const all = allRows.map((b) => toCard(b, now)); // todas las zonas (para favoritos y vistos)
+  const near = zona ? all.filter((b) => b.zone === zona) : all; // lo de la zona del cliente
+  const openNow = near.filter((b) => b.open);
+  const featured = near.filter((b) => b.featured);
   // "Nuevo": creados en los últimos 14 días, solo si son pocos (si casi todos son nuevos, la etiqueta no dice nada)
   const recentSlugs = allRows.filter((b) => now.getTime() - b.createdAt.getTime() < 14 * 864e5).map((b) => b.slug);
   const fresh = recentSlugs.length <= all.length / 3 ? recentSlugs : [];
-  const perCat = Object.fromEntries(CATEGORIES.map((c) => [c, all.filter((b) => b.category === c).length]));
+  const perCat = Object.fromEntries(CATEGORIES.map((c) => [c, near.filter((b) => b.category === c).length]));
 
   return (
     <main>
@@ -97,9 +103,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
         <div className="wrap hero2-in">
           <p className="live">
             <span className="dot" aria-hidden="true" />
-            {openNow.length
-              ? `${openNow.length} ${openNow.length === 1 ? "negocio abierto" : "negocios abiertos"} ahora en ${ZONES_TEXT}`
-              : `Los negocios de ${ZONES_TEXT}`}
+            {!zoneChosen
+              ? "¿Dónde estás?"
+              : openNow.length
+                ? `${openNow.length} ${openNow.length === 1 ? "abierto" : "abiertos"} ahora en`
+                : "Negocios en"}
+            <ZonePicker value={zona ?? ""} chosen={zoneChosen} zones={[...ZONES]} />
           </p>
           <h1>
             ¿Qué se te <span className="grad">antoja</span> hoy?
@@ -111,7 +120,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
             <span aria-hidden="true" className="search-ic">🔎</span>
             <input name="q" type="search" defaultValue={q} placeholder="Busca pizza, helado, ferretería…" aria-label="Buscar negocios o productos" />
             {cat && <input type="hidden" name="cat" value={cat} />}
-            {zona && <input type="hidden" name="zona" value={zona} />}
+            {isZone(sp.zona) && <input type="hidden" name="zona" value={sp.zona} />}
             <button className="btn hot" type="submit">Buscar</button>
           </form>
           <div className="cravings" aria-label="Búsquedas rápidas">
@@ -120,7 +129,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
             ))}
           </div>
           <dl className="stats">
-            <div><dt>Negocios</dt><dd>{all.length}</dd></div>
+            <div><dt>{zona ? `Negocios en ${zona}` : "Negocios"}</dt><dd>{near.length}</dd></div>
             <div><dt>Productos para pedir</dt><dd>{productCount}</dd></div>
             <div><dt>Comisión por pedido</dt><dd>$0</dd></div>
           </dl>
@@ -182,7 +191,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
         <div className="wrap">
           <div className="head">
             <div>
-              <h2>{filtering ? "Resultados" : "Todos los negocios"}</h2>
+              <h2>{filtering ? "Resultados" : zona ? `Negocios en ${zona}` : "Todos los negocios"}</h2>
               <p className="small">
                 {list.length} {list.length === 1 ? "negocio" : "negocios"}
                 {cat ? ` de ${cat}` : ""}
@@ -214,12 +223,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
                 {filtering ? (
                   <>
                     <p style={{ fontSize: 40, margin: 0 }}>🤷</p>
-                    No encontramos negocios con esa búsqueda. Prueba otra palabra o cambia la zona.
+                    No encontramos negocios con esa búsqueda. Prueba otra palabra o cambia el municipio.
                   </>
                 ) : (
                   <>
                     <p style={{ fontSize: 40, margin: 0 }}>🏪</p>
-                    <p style={{ margin: "0 0 14px" }}>Muy pronto verás aquí los negocios de tu ciudad. ¿Tienes uno? Sé de los primeros.</p>
+                    <p style={{ margin: "0 0 14px" }}>{zona ? `Muy pronto verás aquí los negocios de ${zona}.` : "Muy pronto verás aquí los negocios de tu ciudad."} ¿Tienes uno? Sé de los primeros.</p>
                     <Link className="btn hot" href="/crear">Crear mi página gratis</Link>
                   </>
                 )}

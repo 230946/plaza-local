@@ -71,7 +71,7 @@ export default async function Comerciantes() {
         <div className="wrap">
           <h2>Publica en 3 pasos</h2>
           <ol className="how-steps">
-            <li><b>1</b><h3>Crea tu página</h3><p>Nombre, categoría, zona y tu WhatsApp.</p></li>
+            <li><b>1</b><h3>Crea tu página</h3><p>Nombre, categoría, municipio y tu WhatsApp.</p></li>
             <li><b>2</b><h3>Sube tus productos</h3><p>Nombre y precio de cada uno. Fotos si quieres.</p></li>
             <li><b>3</b><h3>Comparte y vende</h3><p>Pon tu enlace en WhatsApp, Instagram y en tu local con el código QR.</p></li>
           </ol>

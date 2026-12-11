@@ -2,6 +2,8 @@
 export const TRIAL_DAYS = 15;
 
 export const ZONES = ["Girardot", "Flandes", "Ricaurte", "Melgar"] as const;
+/** Cookie donde se recuerda el municipio que eligió el cliente ("todas" = sin filtro). */
+export const ZONE_COOKIE = "pl_zona";
 /** "Girardot, Flandes, Ricaurte y Melgar" (para textos). */
 export const ZONES_TEXT = `${ZONES.slice(0, -1).join(", ")} y ${ZONES[ZONES.length - 1]}`;
 

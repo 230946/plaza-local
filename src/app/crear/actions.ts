@@ -56,7 +56,7 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
   ].filter(Boolean);
   if (missing.length) return { error: `Falta ${missing.join(", ")}.` };
   if (!CATEGORIES.includes(category as never)) return { error: "Elige una categoría." };
-  if (!ZONES.includes(zone as never)) return { error: "Elige una zona." };
+  if (!ZONES.includes(zone as never)) return { error: "Elige tu municipio." };
   if (!(openHour >= 0 && openHour < 24 && closeHour > openHour && closeHour <= 24))
     return { error: "La hora de cierre debe ser después de la de apertura." };
 
