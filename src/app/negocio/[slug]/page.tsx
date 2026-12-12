@@ -49,7 +49,7 @@ export default async function BusinessPage({ params }: Params) {
       b={{
         slug: b.slug, name: b.name, slogan: b.slogan, about: b.about, category: b.category, zone: b.zone,
         color: b.color, coverUrl: b.coverUrl, logoUrl: b.logoUrl, whatsapp: b.whatsapp, address: b.address,
-        // Las redes se muestran desde el plan Plus (en Vitrina quedan guardadas, sin mostrarse)
+        // Las redes se muestran desde el plan Plus (en el plan Gratis quedan guardadas, sin mostrarse)
         instagram: limits.social ? b.instagram : "", tiktok: limits.social ? b.tiktok : "", facebook: limits.social ? b.facebook : "", website: limits.social ? b.website : "", openHour: b.openHour, closeHour: b.closeHour,
         delivery: b.delivery,
         products: products.map((p) => ({

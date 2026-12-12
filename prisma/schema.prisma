@@ -30,13 +30,13 @@ model Business {
   logoUrl   String?
   coverUrl  String?
   pinHash   String
-  plan      String   @default("vitrina") // vitrina | local | destacado (el plan activo)
+  plan      String   @default("vitrina") // vitrina (se muestra como "Gratis") | local | destacado (el plan activo)
   // Plan pagado que pidió el dueño y aún no está activo (pendiente de pago). Al activarlo: plan = requestedPlan y requestedPlan = null.
   requestedPlan String?
   requestedPeriod String? // mes | año: lo que eligió pagar (para saber cuánto tiempo activar)
-  // Hasta cuándo está pagado el plan. Vacío = sin vencimiento (negocios activados a mano). Al vencer, vuelve a Vitrina.
+  // Hasta cuándo está pagado el plan. Vacío = sin vencimiento (negocios activados a mano). Al vencer, vuelve al plan Gratis (id "vitrina").
   planUntil DateTime?
-  // Fin de la prueba gratis del plan Local (se da al crear la página). Mientras no pase, un negocio en Vitrina funciona como Local.
+  // Fin de la prueba gratis del plan Local (se da al crear la página). Mientras no pase, un negocio en el plan Gratis funciona como Local.
   trialEndsAt DateTime?
   // Programa de referidos: código propio para invitar a otros negocios, puntos acumulados y quién lo invitó.
   referralCode String?    @unique

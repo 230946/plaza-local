@@ -81,7 +81,7 @@ export const PLANS: {
 }[] = [
   {
     id: "vitrina",
-    name: "Vitrina",
+    name: "Gratis",
     price: "$0",
     period: "/ mes",
     cta: "Empezar gratis",
@@ -127,7 +127,7 @@ export type PlanLimits = {
   stats: boolean;
   /** Código QR descargable en el panel. */
   qr: boolean;
-  /** Enlaces a Facebook, Instagram, TikTok y página web en la página y la tarjeta (Vitrina: solo WhatsApp, llamada y mapa). */
+  /** Enlaces a Facebook, Instagram, TikTok y página web en la página y la tarjeta (Gratis: solo WhatsApp, llamada y mapa). */
   social: boolean;
   /** Primero en su categoría y en el inicio. */
   featured: boolean;
@@ -147,7 +147,7 @@ export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
 
 export const isPlanId = (v: unknown): v is PlanId => PLANS.some((p) => p.id === v);
 export const planLimits = (plan: string): PlanLimits => PLAN_LIMITS[isPlanId(plan) ? plan : "vitrina"];
-export const planName = (plan: string) => PLANS.find((p) => p.id === plan)?.name ?? "Vitrina";
+export const planName = (plan: string) => PLANS.find((p) => p.id === plan)?.name ?? "Gratis";
 
 /** Opciones de la pantalla "Pagar mi plan". amount es lo que se cobra en Bold (pesos, sin decimales). */
 export type PayOption = { id: string; plan: PlanId; period: "mes" | "año"; months: number; name: string; amount: number; price: string; note: string };
@@ -168,7 +168,7 @@ const paidActive = (b: PlanState, now = new Date()) => b.plan !== "vitrina" && i
 export const planExpired = (b: PlanState, now = new Date()) => b.plan !== "vitrina" && !!b.planUntil && b.planUntil <= now;
 
 /**
- * El plan que el negocio tiene hoy: el pagado mientras no venza, o Plus durante la prueba gratis; si no, Vitrina.
+ * El plan que el negocio tiene hoy: el pagado mientras no venza, o Plus durante la prueba gratis; si no, Gratis (id "vitrina").
  * Úsalo siempre en lugar de b.plan.
  */
 export const effectivePlan = (b: PlanState, now = new Date()): PlanId =>
