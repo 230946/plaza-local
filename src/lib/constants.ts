@@ -16,6 +16,7 @@ export const ZONES_TEXT = `${ZONES.slice(0, -1).join(", ")} y ${ZONES[ZONES.leng
 export const CATEGORIES = [
   "Comidas",
   "Antojos",
+  "Bares",
   "Panadería",
   "Ferretería",
   "Droguería",
@@ -27,6 +28,7 @@ export const CATEGORIES = [
 export const CATEGORY_COLORS: Record<string, string> = {
   Comidas: "#e0453a",
   Antojos: "#e8357a",
+  Bares: "#7a1f3d",
   Panadería: "#d98a1f",
   Ferretería: "#0b3d5c",
   Droguería: "#1f9d55",

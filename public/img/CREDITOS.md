@@ -5,6 +5,7 @@
 | hero-calle.jpg | https://www.pexels.com/photo/29285024/ (Jairo Beiza) |
 | cat-comidas.jpg | https://www.pexels.com/photo/14020911/ (Quang Nguyen Vinh) |
 | cat-antojos.jpg | https://www.pexels.com/photo/8093182/ |
+| cat-bares.jpg | https://www.pexels.com/photo/27897615/ (Wolrider YURTSEVEN) |
 | cat-panaderia.jpg | https://www.pexels.com/photo/1287278/ |
 | cat-ferreteria.jpg | https://www.pexels.com/photo/19756443/ (vijesh vijayan) |
 | cat-drogueria.jpg | https://www.pexels.com/photo/8657370/ (cottonbro studio) |

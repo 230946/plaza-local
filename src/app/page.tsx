@@ -18,6 +18,7 @@ type Search = { q?: string; cat?: string; zona?: string };
 const CAT_IMG: Record<string, string> = {
   Comidas: "/img/cat-comidas.jpg",
   Antojos: "/img/cat-antojos.jpg",
+  Bares: "/img/cat-bares.jpg",
   Panadería: "/img/cat-panaderia.jpg",
   Ferretería: "/img/cat-ferreteria.jpg",
   Droguería: "/img/cat-drogueria.jpg",
