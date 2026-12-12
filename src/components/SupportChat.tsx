@@ -6,23 +6,33 @@ import { useEffect, useRef, useState } from "react";
 import { PRIZES, REFERRAL_POINTS, TRIAL_DAYS, ZONES_TEXT } from "@/lib/constants";
 import { normalize, waNumber } from "@/lib/format";
 
-type Msg = { from: "bot" | "me"; text: string; link?: { href: string; label: string; external?: boolean } };
+type Img = { src: string; alt: string };
+type Msg = { from: "bot" | "me"; text: string; link?: { href: string; label: string; external?: boolean }; img?: Img[] };
+
+/** Capturas de explicación (public/img/ayuda), con lo importante marcado. */
+const pic = (name: string, alt: string): Img => ({ src: `/img/ayuda/${name}.webp`, alt });
 
 /**
  * Lo que sabe el chatbot. "k" son palabras clave (sin tildes): gana la respuesta con más coincidencias.
  * "quick" = aparece como botón de pregunta rápida.
  */
-const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["link"] }[] = [
+const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["link"]; img?: Img[] }[] = [
   {
     q: "¿Cómo creo mi página?", quick: true,
     k: ["crear", "creo", "registr", "empezar", "inscrib", "abrir", "montar", "publicar", "nueva pagina", "unirme"],
     a: "Es en 4 pasos desde el celular: datos del negocio, productos, fotos (opcional) y publicar. Toma unos 5 minutos.",
     link: { href: "/crear", label: "Crear mi página" },
+    img: [pic("crear", "Paso 1 de 4 del formulario para crear tu página")],
   },
   {
     q: "¿Cómo cambio precios o productos?", quick: true,
     k: ["precio", "producto", "cambiar", "editar", "modificar", "agregar", "agotado", "borrar", "eliminar", "menu", "carta"],
     a: "Entra a tu página, toca «Soy el dueño» y escribe tu PIN. Ahí cambias precios, marcas agotados y agregas productos. Se ve al instante.",
+    img: [
+      pic("soy-el-dueno", "1. En tu página toca «Soy el dueño»"),
+      pic("pin", "2. Escribe tu PIN de 4 números"),
+      pic("menu", "3. Cambia el precio, marca «Disponible» o toca «Quitar»"),
+    ],
   },
   {
     q: "Olvidé mi PIN", quick: true,
@@ -33,6 +43,7 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
     q: "¿Cómo pago mi plan?", quick: true,
     k: ["pagar", "pago", "pague", "bold", "tarjeta", "pse", "nequi", "renovar", "factura", "cobro", "mensualidad"],
     a: "En tu panel toca «Mejorar» o «Renovar» y paga en línea con Bold. Tu plan se activa solo apenas se aprueba el pago.",
+    img: [pic("plan", "En tu panel, el botón para mejorar o renovar tu plan")],
   },
   {
     q: "¿En qué municipios funciona?",
@@ -63,22 +74,24 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
   {
     q: "¿Cómo subo mi logo y fotos?",
     k: ["foto", "fotos", "logo", "imagen", "portada", "galeria", "subir"],
-    a: "En tu panel (con tu PIN) puedes cambiar logo, portada y galería. Usa fotos JPG o PNG de menos de 3 MB.",
+    a: "Las fotos se suben al crear tu página. Para cambiar el logo, la portada o la galería después, escríbenos por WhatsApp y te ayudamos.",
   },
   {
     q: "¿Para qué sirve el código QR?",
     k: ["qr", "codigo", "imprimir", "mesa", "afiche"],
-    a: "En tu panel descargas un QR que abre tu página. Imprímelo y ponlo en el mostrador, las mesas o tus bolsas.",
+    a: "En tu panel (plan Local o Destacado) descargas un QR que abre tu página. Imprímelo y ponlo en el mostrador, las mesas o tus bolsas.",
+    img: [pic("qr", "En tu panel, el botón «Descargar QR»")],
   },
   {
     q: "¿Cómo cambio el horario o los domicilios?",
     k: ["horario", "hora", "abro", "cierro", "abierto", "cerrado", "domicilio", "domicilios", "direccion", "ubicacion"],
-    a: "En tu panel, en los datos del negocio, ajustas horario, dirección y si haces domicilios. La etiqueta «Abierto/Cerrado» se calcula sola con tu horario.",
+    a: "El horario, la dirección y los domicilios se ponen al crear tu página. Para cambiarlos después, escríbenos por WhatsApp. La etiqueta «Abierto/Cerrado» se calcula sola con tu horario.",
   },
   {
     q: "¿Cómo publico un evento o promoción?", quick: true,
     k: ["evento", "eventos", "promocion", "promo", "oferta", "publicar", "publico", "vida local", "vida en", "anunciar", "noticia", "fiesta", "musica"],
     a: "En tu panel (con tu PIN) baja a «Vida en tu municipio» y toca «Publicar un evento o plan». Sale al instante en Vida local con enlace a tu página. Vitrina: 1 a la vez · Local: 5 · Destacado: 20.",
+    img: [pic("vida", "En tu panel, «Publicar un evento o plan»")],
   },
   {
     q: "¿Cómo aparezco primero?",
@@ -90,6 +103,7 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
     q: "¿Cómo gano puntos refiriendo negocios?",
     k: ["referido", "referidos", "referir", "recomendar", "invitar", "puntos", "premio", "premios", "canjear", "codigo de referido"],
     a: `En tu panel encuentras tu código y tu link para invitar. Ganas ${REFERRAL_POINTS.signup} puntos por cada negocio que cree su página con tu código y ${REFERRAL_POINTS.paid} más cuando pague su plan. Cambia tus puntos por meses de plan gratis: ${PRIZES.map((x) => `${x.name} (${x.points} pts)`).join(", ")}.`,
+    img: [pic("puntos", "En tu panel, tu código y el botón para compartirlo por WhatsApp")],
   },
 ];
 
@@ -143,7 +157,7 @@ export function SupportChat({ whatsapp }: { whatsapp: string }) {
     setTyping(true);
     setTimeout(() => {
       setTyping(false);
-      setMsgs((m) => [...m, { from: "bot", text: f.a, link: f.link }]);
+      setMsgs((m) => [...m, { from: "bot", text: f.a, link: f.link, img: f.img }]);
     }, 650);
   }
 
@@ -161,7 +175,7 @@ export function SupportChat({ whatsapp }: { whatsapp: string }) {
       setMsgs((m) => [
         ...m,
         f
-          ? { from: "bot", text: f.a, link: f.link }
+          ? { from: "bot", text: f.a, link: f.link, img: f.img }
           : {
               from: "bot",
               text: whatsapp
@@ -190,6 +204,13 @@ export function SupportChat({ whatsapp }: { whatsapp: string }) {
             {msgs.map((m, i) => (
               <div key={i} className={`sup-msg ${m.from}`}>
                 {m.text}
+                {m.img?.map((im) => (
+                  <a key={im.src} className="sup-img" href={im.src} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={im.src} alt={im.alt} loading="lazy" />
+                    <small>{im.alt}</small>
+                  </a>
+                ))}
                 {m.link &&
                   (m.link.external ? (
                     <a className="sup-link wa" href={m.link.href} target="_blank" rel="noopener noreferrer">

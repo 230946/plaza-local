@@ -455,6 +455,10 @@ fieldset[hidden] { display: none; }
 .sup-input .btn { width: 44px; padding: 0; }
 @media (max-width: 520px) { .sup-fab span { display: none; } .sup-fab { padding: 0; width: 56px; justify-content: center; } }
 .sup-link.wa { color: #1f9d55; }
+.sup-msg:has(.sup-img) { max-width: 94%; }
+.sup-img { display: block; margin-top: 10px; text-decoration: none; color: var(--mut); }
+.sup-img img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+.sup-img small { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.35; }
 
 /* "Próximamente" (municipio sin negocios todavía) */
 .empty:has(.soon) { border-style: solid; border-color: transparent; background: radial-gradient(600px 220px at 50% 0%, color-mix(in srgb, var(--sun) 22%, transparent), transparent), var(--card); box-shadow: 0 2px 12px rgb(0 0 0 / .06); }
