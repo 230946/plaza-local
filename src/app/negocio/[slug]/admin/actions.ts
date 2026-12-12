@@ -10,6 +10,7 @@ import { saveImage } from "@/lib/uploads";
 import { redirect } from "next/navigation";
 import { limitsOf, MERCHANT_POST_KINDS, PAY_OPTIONS } from "@/lib/constants";
 import { activatePayment, boldKeys, canSimulatePayments, newOrderId } from "@/lib/payments";
+import { redeemPrize } from "@/lib/referrals";
 
 export type PinState = { error?: string };
 
@@ -177,4 +178,12 @@ function refreshVida(slug: string) {
   refresh(slug);
   revalidatePath("/");
   revalidatePath("/vida");
+}
+
+/** Canjea puntos de referidos por un premio (meses de plan). */
+export async function redeem(slug: string, prizeId: string) {
+  const businessId = await ownBusiness(slug);
+  const r = await redeemPrize(businessId, prizeId);
+  refresh(slug);
+  redirect(`/negocio/${slug}/admin?canje=${r.ok ? "ok" : r.error}#puntos`);
 }

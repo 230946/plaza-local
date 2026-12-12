@@ -1,5 +1,5 @@
 /** Días de plan Local gratis al crear la página. */
-export const TRIAL_DAYS = 15;
+export const TRIAL_DAYS = 30;
 
 export const ZONES = ["Girardot", "Flandes", "Ricaurte", "Melgar"] as const;
 /** Tipos de publicación de "Vida en el municipio". */
@@ -144,6 +144,21 @@ export const limitsOf = (b: PlanState, now = new Date()) => PLAN_LIMITS[effectiv
 /** Días que le quedan a la prueba (0 si no está en prueba). */
 export const trialDaysLeft = (b: PlanState, now = new Date()) =>
   inTrial(b, now) ? Math.ceil((b.trialEndsAt!.getTime() - now.getTime()) / DAY_MS) : 0;
+
+/** Programa de referidos: puntos que gana un negocio por cada negocio que llega con su código. */
+export const REFERRAL_POINTS = {
+  /** Cuando el referido crea su página con el código. */
+  signup: 10,
+  /** Bono extra cuando el referido paga su primer plan. */
+  paid: 20,
+} as const;
+
+/** Premios que se canjean con puntos desde el panel del dueño. */
+export type Prize = { id: string; name: string; points: number; plan: Exclude<PlanId, "vitrina">; months: number };
+export const PRIZES: Prize[] = [
+  { id: "local-1m", name: "1 mes de plan Local", points: 50, plan: "local", months: 1 },
+  { id: "destacado-1m", name: "1 mes de plan Destacado", points: 80, plan: "destacado", months: 1 },
+];
 
 /** Recorta una lista al límite del plan (null = sin límite). */
 export const capTo = <T,>(xs: T[], max: number | null) => (max === null ? xs : xs.slice(0, max));

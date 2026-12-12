@@ -7,23 +7,27 @@ import { isOwner } from "@/lib/auth";
 import { PinForm } from "./PinForm";
 import { MerchantPosts } from "./MerchantPosts";
 import { ProductEditor } from "./ProductEditor";
+import { Referrals } from "./Referrals";
 import { lock } from "./actions";
 import { effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
 import { colombiaDay } from "@/lib/format";
+import { ensureReferralCode } from "@/lib/referrals";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel del dueño", robots: { index: false } };
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string }> };
 
 export default async function AdminPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { nuevo, pagado, vida } = await searchParams;
+  const { nuevo, pagado, vida, canje } = await searchParams;
   const b = await prisma.business.findUnique({
     where: { slug },
     include: {
       products: { orderBy: [{ position: "asc" }, { createdAt: "asc" }] },
       posts: { orderBy: { createdAt: "desc" }, select: { id: true, slug: true, title: true, kind: true, eventDate: true, published: true } },
+      pointEntries: { orderBy: { createdAt: "desc" }, take: 20, select: { id: true, points: true, note: true, createdAt: true } },
+      _count: { select: { referrals: true } },
     },
   });
   if (!b) notFound();
@@ -68,6 +72,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
     _sum: { views: true },
   });
   const weekViews = week._sum.views ?? 0;
+  const refCode = await ensureReferralCode(b);
   const now = effectivePlan(b);
   const paid = now !== "vitrina" && b.plan === now; // plan pagado vigente (no prueba)
   const expired = planExpired(b);
@@ -184,6 +189,16 @@ export default async function AdminPage({ params, searchParams }: Props) {
         max={limits.maxPosts}
         msg={vida}
         upgradeHref={upgrades.length ? pay(upgrades[0].id) : null}
+      />
+
+      <Referrals
+        slug={b.slug}
+        code={refCode}
+        inviteUrl={`${site.replace(/\/$/, "")}/crear?ref=${refCode}`}
+        points={b.points}
+        referrals={b._count.referrals}
+        entries={b.pointEntries}
+        msg={canje}
       />
 
       <h3>Editar menú</h3>

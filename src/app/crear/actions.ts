@@ -6,6 +6,7 @@ import { grantOwner, hashPin, isValidPin } from "@/lib/auth";
 import { saveImage } from "@/lib/uploads";
 import { CATEGORIES, CATEGORY_COLORS, isPlanId, trialEnd, ZONES } from "@/lib/constants";
 import { cleanHandle, onlyDigits, slugify } from "@/lib/format";
+import { awardReferral, findReferrer } from "@/lib/referrals";
 
 export type CreateState = { error?: string };
 
@@ -60,6 +61,12 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
   if (!(openHour >= 0 && openHour < 24 && closeHour > openHour && closeHour <= 24))
     return { error: "La hora de cierre debe ser después de la de apertura." };
 
+  // Código de quien lo recomendó (opcional). Un código propio (mismo WhatsApp) no da puntos.
+  const refCode = str(fd, "ref", 20);
+  const referrer = refCode ? await findReferrer(refCode) : null;
+  if (refCode && !referrer) return { error: "Ese código de referido no existe. Revísalo o déjalo vacío." };
+  const referredById = referrer && referrer.whatsapp !== whatsapp ? referrer.id : null;
+
   let logoUrl: string | null, coverUrl: string | null;
   const gallery: string[] = [];
   try {
@@ -74,26 +81,32 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
   }
 
   const slug = await uniqueSlug(name);
-  const b = await prisma.business.create({
-    data: {
-      slug, name, category, zone, whatsapp, openHour, closeHour,
-      slogan: str(fd, "slogan", 60),
-      about: str(fd, "about", 400),
-      address: str(fd, "address", 60),
-      instagram: cleanHandle(str(fd, "instagram", 30)),
-      tiktok: cleanHandle(str(fd, "tiktok", 30)),
-      facebook: cleanHandle(str(fd, "facebook", 50)),
-      delivery: fd.get("delivery") === "on",
-      color: CATEGORY_COLORS[category] ?? "#0b3d5c",
-      logoUrl, coverUrl,
-      pinHash: await hashPin(pin),
-      plan: "vitrina",
-      requestedPlan,
-      trialEndsAt: trialEnd(), // prueba gratis de Local (TRIAL_DAYS)
-      // Se guardan todos; el límite del plan se aplica al mostrar la página (ver PLAN_LIMITS).
-      products: { create: products.map((p, i) => ({ ...p, position: i })) },
-      gallery: { create: gallery.map((url, i) => ({ url, position: i })) },
-    },
+  const pinHash = await hashPin(pin);
+  const b = await prisma.$transaction(async (tx) => {
+    const created = await tx.business.create({
+      data: {
+        slug, name, category, zone, whatsapp, openHour, closeHour,
+        slogan: str(fd, "slogan", 60),
+        about: str(fd, "about", 400),
+        address: str(fd, "address", 60),
+        instagram: cleanHandle(str(fd, "instagram", 30)),
+        tiktok: cleanHandle(str(fd, "tiktok", 30)),
+        facebook: cleanHandle(str(fd, "facebook", 50)),
+        delivery: fd.get("delivery") === "on",
+        color: CATEGORY_COLORS[category] ?? "#0b3d5c",
+        logoUrl, coverUrl,
+        pinHash,
+        plan: "vitrina",
+        requestedPlan,
+        trialEndsAt: trialEnd(), // prueba gratis de Local (TRIAL_DAYS)
+        // Se guardan todos; el límite del plan se aplica al mostrar la página (ver PLAN_LIMITS).
+        products: { create: products.map((p, i) => ({ ...p, position: i })) },
+        gallery: { create: gallery.map((url, i) => ({ url, position: i })) },
+        referredById,
+      },
+    });
+    if (referredById) await awardReferral(tx, referredById, { id: created.id, name: created.name }, "referido");
+    return created;
   });
 
   await grantOwner(b.id);

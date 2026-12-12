@@ -46,3 +46,9 @@ export function initials(name: string) {
 }
 
 export const cleanHandle = (s: string) => s.trim().replace(/^@/, "").replace(/\s+/g, "");
+
+export const addMonths = (d: Date, months: number) => {
+  const r = new Date(d);
+  r.setMonth(r.getMonth() + months);
+  return r;
+};

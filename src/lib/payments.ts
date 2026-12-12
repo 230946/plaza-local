@@ -2,6 +2,8 @@ import "server-only";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { prisma } from "./db";
 import { isPlanId, PAY_OPTIONS } from "./constants";
+import { addMonths } from "./format";
+import { awardReferral } from "./referrals";
 
 /**
  * Pagos de planes con el Botón de pagos de Bold.
@@ -58,19 +60,16 @@ export function validWebhookSignature(rawBody: string, signature: string | null)
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-const addMonths = (d: Date, months: number) => {
-  const r = new Date(d);
-  r.setMonth(r.getMonth() + months);
-  return r;
-};
-
 /**
  * Marca el pago como aprobado y activa el plan. Es idempotente: si llega dos veces (respuesta + webhook) no suma dos veces.
  * Si renueva el mismo plan antes de que venza, el tiempo se suma al que le quedaba.
  */
 export async function activatePayment(orderId: string, opts: { paidTotal?: number; boldPaymentId?: string } = {}) {
   return prisma.$transaction(async (tx) => {
-    const pay = await tx.payment.findUnique({ where: { orderId }, include: { business: { select: { plan: true, planUntil: true } } } });
+    const pay = await tx.payment.findUnique({
+      where: { orderId },
+      include: { business: { select: { plan: true, planUntil: true, name: true, referredById: true } } },
+    });
     if (!pay) return { ok: false as const, reason: "no-existe" };
     if (pay.status === "approved") return { ok: true as const, already: true, businessId: pay.businessId };
     if (opts.paidTotal !== undefined && opts.paidTotal !== pay.amount) return { ok: false as const, reason: "monto-distinto" };
@@ -85,6 +84,8 @@ export async function activatePayment(orderId: string, opts: { paidTotal?: numbe
       where: { id: pay.businessId },
       data: { plan: pay.plan, planUntil: addMonths(base, opt.months), requestedPlan: null, requestedPeriod: null, trialEndsAt: null },
     });
+    // Bono al negocio que lo refirió (solo una vez, aunque pague varias veces)
+    if (b.referredById) await awardReferral(tx, b.referredById, { id: pay.businessId, name: b.name }, "referido-pago");
     return { ok: true as const, already: false, businessId: pay.businessId };
   });
 }

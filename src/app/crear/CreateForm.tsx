@@ -21,7 +21,7 @@ const STEPS = [
   { title: "Publicar", hint: "Elige tu plan y un PIN para entrar a tu panel." },
 ] as const;
 
-export function CreateForm({ initialPlan }: { initialPlan: PlanId }) {
+export function CreateForm({ initialPlan, initialRef, referrerName }: { initialPlan: PlanId; initialRef: string; referrerName: string | null }) {
   const [state, action, pending] = useActionState<CreateState, FormData>(createBusiness, {});
   const [step, setStep] = useState(0);
   const [plan, setPlan] = useState<PlanId>(initialPlan);
@@ -99,6 +99,7 @@ export function CreateForm({ initialPlan }: { initialPlan: PlanId }) {
         }}
       >
         <h1>Impulsa tu negocio en internet en tan solo minutos</h1>
+        {referrerName && <p className="ok-box small" style={{ color: "inherit" }}>Te invitó <b>{referrerName}</b>. ¡Bienvenido a Plaza Local!</p>}
 
         <ol className="steps" aria-label="Pasos">
           {STEPS.map((s, i) => (
@@ -224,6 +225,10 @@ export function CreateForm({ initialPlan }: { initialPlan: PlanId }) {
           <label>PIN para entrar a tu panel (4 números; anótalo)
             <input name="pin" inputMode="numeric" maxLength={4} autoComplete="off" placeholder="Ej. 4821" value={d.pin}
               onChange={(e) => setD((x) => ({ ...x, pin: onlyDigits(e.target.value).slice(0, 4) }))} />
+          </label>
+          <label>¿Te recomendó otro negocio? Escribe su código (opcional)
+            <input name="ref" maxLength={20} autoComplete="off" placeholder="Ej. ASAD7K2" defaultValue={initialRef}
+              style={{ textTransform: "uppercase" }} />
           </label>
         </fieldset>
 

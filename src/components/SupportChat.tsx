@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { TRIAL_DAYS, ZONES_TEXT } from "@/lib/constants";
+import { PRIZES, REFERRAL_POINTS, TRIAL_DAYS, ZONES_TEXT } from "@/lib/constants";
 import { normalize, waNumber } from "@/lib/format";
 
 type Msg = { from: "bot" | "me"; text: string; link?: { href: string; label: string; external?: boolean } };
@@ -85,6 +85,11 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
     k: ["primero", "destacar", "arriba", "visibilidad", "mas visitas", "aparecer", "posicion"],
     a: "Con el plan Destacado tu negocio sale primero en tu categoría y en el carrusel «Los favoritos de la ciudad».",
     link: { href: "/comerciantes#planes", label: "Ver plan Destacado" },
+  },
+  {
+    q: "¿Cómo gano puntos refiriendo negocios?",
+    k: ["referido", "referidos", "referir", "recomendar", "invitar", "puntos", "premio", "premios", "canjear", "codigo de referido"],
+    a: `En tu panel encuentras tu código y tu link para invitar. Ganas ${REFERRAL_POINTS.signup} puntos por cada negocio que cree su página con tu código y ${REFERRAL_POINTS.paid} más cuando pague su plan. Cambia tus puntos por meses de plan gratis: ${PRIZES.map((x) => `${x.name} (${x.points} pts)`).join(", ")}.`,
   },
 ];
 

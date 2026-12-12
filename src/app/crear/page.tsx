@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
 import { isPlanId } from "@/lib/constants";
+import { cleanCode, findReferrer } from "@/lib/referrals";
 import { CreateForm } from "./CreateForm";
 
 export const metadata: Metadata = { title: "Crea la página de tu negocio" };
 
-export default async function CrearPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
-  const { plan } = await searchParams;
+export default async function CrearPage({ searchParams }: { searchParams: Promise<{ plan?: string; ref?: string }> }) {
+  const { plan, ref } = await searchParams;
+  // Link de invitación de otro negocio: /crear?ref=CODIGO
+  const referrer = ref ? await findReferrer(ref) : null;
   return (
     <main className="band">
       <div className="wrap">
-        <CreateForm initialPlan={isPlanId(plan) ? plan : "vitrina"} />
+        <CreateForm
+          initialPlan={isPlanId(plan) ? plan : "vitrina"}
+          initialRef={referrer ? cleanCode(ref!) : ""}
+          referrerName={referrer?.name ?? null}
+        />
       </div>
     </main>
   );

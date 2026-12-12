@@ -36,6 +36,12 @@ model Business {
   planUntil DateTime?
   // Fin de la prueba gratis del plan Local (se da al crear la página). Mientras no pase, un negocio en Vitrina funciona como Local.
   trialEndsAt DateTime?
+  // Programa de referidos: código propio para invitar a otros negocios, puntos acumulados y quién lo invitó.
+  referralCode String?    @unique
+  points       Int        @default(0)
+  referredById String?
+  referredBy   Business?  @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals    Business[] @relation("Referrals")
   views     Int      @default(0)
   orders    Int      @default(0)
   active    Boolean  @default(true)
@@ -47,9 +53,28 @@ model Business {
   daily    DailyStat[]
   payments Payment[]
   posts    Post[]
+  pointEntries PointEntry[]
 
   @@index([category])
   @@index([zone])
+  @@index([referredById])
+}
+
+/// Movimientos de puntos del programa de referidos: suman al llegar un referido o cuando paga, restan al canjear un premio.
+model PointEntry {
+  id            String   @id @default(cuid())
+  businessId    String
+  points        Int // positivo = gana, negativo = canje
+  reason        String // referido | referido-pago | canje
+  note          String   @default("")
+  /// El negocio referido que generó los puntos (vacío en los canjes). Junto con reason evita dar dos veces lo mismo.
+  refBusinessId String?
+  createdAt     DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([refBusinessId, reason])
+  @@index([businessId, createdAt])
 }
 
 model Product {
