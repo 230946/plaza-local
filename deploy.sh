@@ -3,6 +3,8 @@
 # Se ejecuta como bunnyburgerdj (el usuario de las aplicaciones), desde la consola SSH:
 #   sudo -H -u bunnyburgerdj bash /home/bunnyburgerdj/plaza-local/deploy.sh
 set -e
+# Todo va entre llaves: bash lee el script completo antes de empezar, así no le afecta que la versión nueva lo reemplace mientras corre.
+{
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
@@ -28,14 +30,33 @@ fi
 cd ~/plaza-local
 [ -f .env ] || { echo "❌ Falta el archivo .env (corre primero deploy/instalar-servidor.sh)"; exit 1; }
 
-echo "▶ Instalando dependencias"
-npm ci
+# Para ir más rápido, solo se reinstala y se toca la base de datos si cambió lo que las afecta.
+# Para hacerlo todo completo de nuevo:  COMPLETO=1 plaza-actualizar
+huella() { sha256sum "$1" | cut -d' ' -f1; }
+LOCK_OK="node_modules/.plaza-lock"      # se borra junto con node_modules
+SCHEMA_OK="$HOME/.plaza-schema"
 
-echo "▶ Actualizando la base de datos"
-# Si un cambio fuera a borrar datos, Prisma se detiene aquí y no aplica nada
-npx prisma db push
+if [ -n "$COMPLETO" ] || [ ! -f "$LOCK_OK" ] || [ "$(cat "$LOCK_OK")" != "$(huella package-lock.json)" ]; then
+  echo "▶ Instalando dependencias"
+  npm ci
+  huella package-lock.json > "$LOCK_OK"
+  rm -f "$SCHEMA_OK" # npm ci regenera Prisma: volver a revisar la base de datos
+else
+  echo "▶ Dependencias sin cambios: no reinstalo"
+fi
+
+if [ -n "$COMPLETO" ] || [ ! -f "$SCHEMA_OK" ] || [ "$(cat "$SCHEMA_OK")" != "$(huella prisma/schema.prisma)" ]; then
+  echo "▶ Actualizando la base de datos"
+  # Si un cambio fuera a borrar datos, Prisma se detiene aquí y no aplica nada
+  npx prisma db push
+  huella prisma/schema.prisma > "$SCHEMA_OK"
+else
+  echo "▶ Base de datos sin cambios"
+fi
 
 echo "▶ Compilando (puede tardar unos minutos)"
+# .next/cache se conserva entre publicaciones: Next solo recompila lo que cambió
+export NEXT_TELEMETRY_DISABLED=1
 npm run build
 
 echo "▶ Reiniciando"
@@ -49,3 +70,5 @@ pm2 save
 sleep 4
 code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3002/ || true)
 if [ "$code" = "200" ]; then echo "✅ Plaza Local publicado"; else echo "⚠️  Respondió $code. Revisa: pm2 logs plaza-local"; exit 1; fi
+exit 0
+}
