@@ -4,7 +4,8 @@ import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 
 const COOKIE = "pl_owner";
-const MAX_AGE = 60 * 60 * 8; // 8 horas
+const MAX_AGE = 60 * 60 * 8; // 8 horas (administrador)
+const OWNER_MAX_AGE = 60 * 60 * 2; // 2 horas: el celular del negocio suele ser compartido
 
 function secret() {
   const s = process.env.AUTH_SECRET;
@@ -23,13 +24,13 @@ export async function grantOwner(businessId: string) {
   const ids = new Set(await ownedIds());
   ids.add(businessId);
   const payload = [...ids].join(".");
-  const exp = Math.floor(Date.now() / 1000) + MAX_AGE;
+  const exp = Math.floor(Date.now() / 1000) + OWNER_MAX_AGE;
   const value = `${payload}|${exp}`;
   (await cookies()).set(COOKIE, `${value}|${sign(value)}`, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    maxAge: MAX_AGE,
+    maxAge: OWNER_MAX_AGE,
     path: "/",
   });
 }
@@ -41,13 +42,13 @@ export async function revokeOwner(businessId: string) {
     store.delete(COOKIE);
     return;
   }
-  const exp = Math.floor(Date.now() / 1000) + MAX_AGE;
+  const exp = Math.floor(Date.now() / 1000) + OWNER_MAX_AGE;
   const value = `${ids.join(".")}|${exp}`;
   store.set(COOKIE, `${value}|${sign(value)}`, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    maxAge: MAX_AGE,
+    maxAge: OWNER_MAX_AGE,
     path: "/",
   });
 }

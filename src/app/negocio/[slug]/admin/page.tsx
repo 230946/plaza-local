@@ -32,20 +32,27 @@ export default async function AdminPage({ params, searchParams }: Props) {
   });
   if (!b) notFound();
 
-  const header = (
+  const header = (owner: boolean) => (
     <div className="head" style={{ marginBottom: 8 }}>
       <div>
         <p className="small" style={{ margin: 0 }}>Panel del dueño</p>
         <h1 style={{ fontSize: 32, fontWeight: 800 }}>{b.name}</h1>
       </div>
-      <Link className="btn ghost" href={`/negocio/${b.slug}`}>Ver mi página</Link>
+      <div className="head-acts">
+        <Link className="btn ghost" href={`/negocio/${b.slug}`}>Ver mi página</Link>
+        {owner && (
+          <form action={lock.bind(null, b.slug)}>
+            <button className="btn ghost" type="submit" title="Cerrar el panel en este dispositivo">Salir</button>
+          </form>
+        )}
+      </div>
     </div>
   );
 
   if (!(await isOwner(b.id))) {
     return (
       <main className="tb">
-        {header}
+        {header(false)}
         <div className="box f">
           <h3 style={{ margin: "0 0 6px" }}>Acceso del dueño</h3>
           <p className="small" style={{ marginTop: 0 }}>Ingresa el PIN de tu negocio para editar el menú y ver tus indicadores.</p>
@@ -90,7 +97,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
 
   return (
     <main className="tb">
-      {header}
+      {header(true)}
       {nuevo && <div className="ok-box">¡Tu página está publicada! Desde aquí puedes editar tu menú y ver tu plan.</div>}
       {pagado && paid && (
         <div className="ok-box">

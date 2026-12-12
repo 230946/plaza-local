@@ -76,6 +76,8 @@ button { cursor: pointer; }
 .filters select { border-radius: 99px; min-height: 40px; border-width: 1px; font-size: 14px; }
 .vida-kinds a { border-color: rgb(255 255 255 / .25); backdrop-filter: blur(8px); }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.head-acts { display: flex; gap: 8px; align-items: center; }
+.head-acts form { margin: 0; }
 .head h2 { font-size: 32px; font-weight: 800; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin-top: 18px; }
 .card { background: var(--card); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; box-shadow: 0 2px 10px rgb(0 0 0 / .07); transition: transform .15s, box-shadow .15s; }
