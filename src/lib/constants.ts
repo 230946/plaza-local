@@ -26,6 +26,20 @@ export const CATEGORIES = [
   "Tecnología",
 ] as const;
 
+/** Emoji de cada categoría (botones de filtro del directorio). */
+export const CATEGORY_ICON: Record<string, string> = {
+  Comidas: "🍽️",
+  Antojos: "🍦",
+  Bares: "🍹",
+  Hoteles: "🏨",
+  Panadería: "🥐",
+  Ferretería: "🔧",
+  Droguería: "💊",
+  Ropa: "👕",
+  Mascotas: "🐾",
+  Tecnología: "📱",
+};
+
 export const CATEGORY_COLORS: Record<string, string> = {
   Comidas: "#e0453a",
   Antojos: "#e8357a",

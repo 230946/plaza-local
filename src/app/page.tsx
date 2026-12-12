@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { CATEGORIES, limitsOf, TRIAL_DAYS, ZONES } from "@/lib/constants";
+import { CATEGORIES, CATEGORY_ICON, limitsOf, TRIAL_DAYS, ZONES } from "@/lib/constants";
 import { postCardSelect, visiblePost } from "@/lib/posts";
 import { clientZone, isZone } from "@/lib/zone";
 import { PostCard } from "@/components/PostCard";
@@ -215,9 +215,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
           </div>
           <div className="filters">
             <ChipRow label="Categorías">
-              <Link href={hrefWith(sp, { cat: undefined })} aria-current={!cat}>Todas</Link>
+              <Link href={hrefWith(sp, { cat: undefined })} aria-current={!cat}>🏪 Todas</Link>
               {CATEGORIES.map((c) => (
-                <Link key={c} href={hrefWith(sp, { cat: c })} aria-current={cat === c}>{c}</Link>
+                <Link key={c} href={hrefWith(sp, { cat: c })} aria-current={cat === c}>{CATEGORY_ICON[c]} {c}</Link>
               ))}
             </ChipRow>
             <ZoneSelect value={zona ?? ""} zones={[...ZONES]} />

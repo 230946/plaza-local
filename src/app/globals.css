@@ -69,6 +69,12 @@ button { cursor: pointer; }
 }
 .cats a, .filters select { flex: none; min-height: 44px; display: inline-flex; align-items: center; border-radius: 12px; padding: 0 14px; border: 2px solid var(--line); background: var(--card); font-weight: 600; text-decoration: none; }
 .cats a[aria-current="true"] { background: var(--river); border-color: var(--river); color: #fff; }
+/* Botones de filtro como las sugerencias de la portada: píldoras suaves con emoji */
+.cats a { gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); font-size: 14px; white-space: nowrap; background: color-mix(in srgb, var(--card) 80%, transparent); backdrop-filter: blur(8px); box-shadow: 0 1px 4px rgb(0 0 0 / .05); transition: background .15s, transform .15s, border-color .15s; }
+.cats a:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--coral) 45%, var(--line)); }
+.cats a[aria-current="true"] { box-shadow: 0 6px 16px color-mix(in srgb, var(--river) 35%, transparent); }
+.filters select { border-radius: 99px; min-height: 40px; border-width: 1px; font-size: 14px; }
+.vida-kinds a { border-color: rgb(255 255 255 / .25); backdrop-filter: blur(8px); }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .head h2 { font-size: 32px; font-weight: 800; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin-top: 18px; }
