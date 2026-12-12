@@ -230,7 +230,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
               ))
             ) : (
               <div className="empty">
-                {filtering ? (
+                {cat && !q ? (
+                  // Categoría sin negocios todavía: invitar a publicar en vez de mostrarlo como búsqueda fallida
+                  <div className="soon">
+                    <span className="soon-badge">Próximamente</span>
+                    <h3>Aún no hay negocios de {cat}{zona ? ` en ${zona}` : ""}</h3>
+                    <p>¿Tienes uno o conoces alguno? Publícalo gratis en minutos y sé el primero que encuentran tus clientes.</p>
+                    <div className="soon-zones">
+                      <Link href="/crear?plan=local">Publicar mi negocio</Link>
+                      <Link href={hrefWith(sp, { cat: undefined })}>Ver todas las categorías</Link>
+                    </div>
+                  </div>
+                ) : filtering ? (
                   <>
                     <p style={{ fontSize: 40, margin: 0 }}>🤷</p>
                     No encontramos negocios con esa búsqueda. Prueba otra palabra o cambia el municipio.
