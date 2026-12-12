@@ -6,7 +6,7 @@ import { Cover, Logo } from "@/components/Cover";
 import { FavButton } from "@/components/FavButton";
 import { Icon } from "@/components/Icons";
 import { addRecent } from "@/lib/mine";
-import { cop, hh, isOpen, waNumber } from "@/lib/format";
+import { cop, hh, isOpen, shortWebsite, waNumber } from "@/lib/format";
 
 export type ProfileProduct = {
   id: string; name: string; price: number; section: string; description: string; available: boolean;
@@ -15,7 +15,7 @@ export type ProfileProduct = {
 export type ProfileData = {
   slug: string; name: string; slogan: string; about: string; category: string; zone: string; color: string;
   coverUrl: string | null; logoUrl: string | null; whatsapp: string; address: string; instagram: string;
-  tiktok: string; facebook: string; openHour: number; closeHour: number; delivery: boolean;
+  tiktok: string; facebook: string; website: string; openHour: number; closeHour: number; delivery: boolean;
   products: ProfileProduct[]; gallery: string[];
 };
 
@@ -114,6 +114,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
         {b.instagram && <a className="act" href={links.ig} target="_blank" rel="noopener noreferrer"><Icon name="ig" />Instagram</a>}
         {b.tiktok && <a className="act" href={links.tt} target="_blank" rel="noopener noreferrer"><Icon name="tt" />TikTok</a>}
         {b.facebook && <a className="act" href={links.fb} target="_blank" rel="noopener noreferrer"><Icon name="fb" />Facebook</a>}
+        {b.website && <a className="act" href={b.website} target="_blank" rel="noopener noreferrer"><Icon name="web" />Página web</a>}
         <button className="act" type="button" onClick={share}><Icon name="share" />Compartir</button>
       </div>
 
@@ -136,6 +137,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
             {b.instagram && <a href={links.ig} target="_blank" rel="noopener noreferrer"><Icon name="ig" />@{b.instagram}</a>}
             {b.tiktok && <a href={links.tt} target="_blank" rel="noopener noreferrer"><Icon name="tt" />@{b.tiktok}</a>}
             {b.facebook && <a href={links.fb} target="_blank" rel="noopener noreferrer"><Icon name="fb" />{b.facebook}</a>}
+            {b.website && <a href={b.website} target="_blank" rel="noopener noreferrer"><Icon name="web" />{shortWebsite(b.website)}</a>}
           </div>
           <h3>Galería</h3>
           {b.gallery.length ? (

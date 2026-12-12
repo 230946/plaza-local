@@ -58,8 +58,8 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
   },
   {
     q: "¿Qué incluye cada plan?", quick: true,
-    k: ["plan", "planes", "vitrina", "local", "destacado", "incluye", "diferencia", "cuesta", "costo", "valor", "precio del plan", "cuanto"],
-    a: `Vitrina es gratis: botones de WhatsApp, llamada y mapa, y hasta 10 productos. Local y Destacado traen menú completo, carrito de pedidos, estadísticas, QR y enlaces a tu Instagram, TikTok y Facebook. Puedes probar Local ${TRIAL_DAYS} días gratis.`,
+    k: ["plan", "planes", "vitrina", "local", "destacado", "plus", "premium", "incluye", "diferencia", "cuesta", "costo", "valor", "precio del plan", "cuanto"],
+    a: `Vitrina es gratis: botones de WhatsApp, llamada y mapa, y hasta 10 productos. Plus y Premium traen menú completo, carrito de pedidos, estadísticas, QR y enlaces a tu Instagram, TikTok, Facebook y página web. Puedes probar Plus ${TRIAL_DAYS} días gratis.`,
     link: { href: "/comerciantes#planes", label: "Ver planes" },
   },
   {
@@ -70,12 +70,12 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
   {
     q: "¿Cómo funciona la prueba gratis?",
     k: ["prueba", "gratis", "trial", "dias gratis", "vence", "termina", "se acaba"],
-    a: `Al crear tu página tienes ${TRIAL_DAYS} días del plan Local completo, sin tarjeta. Si no pagas al final, tu página sigue publicada en Vitrina gratis: no se borra nada.`,
+    a: `Al crear tu página tienes ${TRIAL_DAYS} días del plan Plus completo, sin tarjeta. Si no pagas al final, tu página sigue publicada en Vitrina gratis: no se borra nada.`,
   },
   {
     q: "¿Cómo subo mi logo y fotos?",
     k: ["foto", "fotos", "logo", "imagen", "portada", "galeria", "subir"],
-    a: "En tu panel (con tu PIN), en «Fotos de tu negocio», cambias el logo y la portada, y agregas o quitas fotos de la galería. Las fotos del celular se achican solas para que suban rápido. Vitrina muestra 3 fotos; Local y Destacado, hasta 40.",
+    a: "En tu panel (con tu PIN), en «Fotos de tu negocio», cambias el logo y la portada, y agregas o quitas fotos de la galería. Las fotos del celular se achican solas para que suban rápido. Vitrina muestra 3 fotos; Plus y Premium, hasta 40.",
     img: [pic("fotos", "En tu panel, «Fotos de tu negocio»")],
   },
   {
@@ -86,7 +86,7 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
   {
     q: "¿Para qué sirve el código QR?",
     k: ["qr", "codigo", "imprimir", "mesa", "afiche"],
-    a: "En tu panel (plan Local o Destacado) descargas un QR que abre tu página. Imprímelo y ponlo en el mostrador, las mesas o tus bolsas.",
+    a: "En tu panel (plan Plus o Premium) descargas un QR que abre tu página. Imprímelo y ponlo en el mostrador, las mesas o tus bolsas.",
     img: [pic("qr", "En tu panel, el botón «Descargar QR»")],
   },
   {
@@ -97,14 +97,19 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
   {
     q: "¿Cómo publico un evento o promoción?", quick: true,
     k: ["evento", "eventos", "promocion", "promo", "oferta", "publicar", "publico", "vida local", "vida en", "anunciar", "noticia", "fiesta", "musica"],
-    a: "En tu panel (con tu PIN) baja a «Vida en tu municipio» y toca «Publicar un evento o plan». Sale al instante en Vida local con enlace a tu página. Vitrina: 1 a la vez · Local: 5 · Destacado: 20.",
+    a: "En tu panel (con tu PIN) baja a «Vida en tu municipio» y toca «Publicar un evento o plan». Sale al instante en Vida local con enlace a tu página. Vitrina: 1 a la vez · Plus: 5 · Premium: 20.",
     img: [pic("vida", "En tu panel, «Publicar un evento o plan»")],
+  },
+  {
+    q: "¿Puedo poner mi página web?",
+    k: ["pagina web", "sitio web", "mi web", "website", "dominio"],
+    a: "Sí, con los planes Plus y Premium. En tu panel, en «Tu página web», escribe la dirección (por ejemplo minegocio.com) y sale como botón «Página web» en tu perfil.",
   },
   {
     q: "¿Cómo aparezco primero?",
     k: ["primero", "destacar", "arriba", "visibilidad", "mas visitas", "aparecer", "posicion"],
-    a: "Con el plan Destacado tu negocio sale primero en tu categoría y en el carrusel «Los favoritos de la ciudad».",
-    link: { href: "/comerciantes#planes", label: "Ver plan Destacado" },
+    a: "Con el plan Premium tu negocio sale primero en tu categoría y en el carrusel «Los favoritos de la ciudad».",
+    link: { href: "/comerciantes#planes", label: "Ver plan Premium" },
   },
   {
     q: "¿Cómo gano puntos refiriendo negocios?",

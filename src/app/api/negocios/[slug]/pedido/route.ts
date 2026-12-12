@@ -12,7 +12,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
   const b = await prisma.business.findUnique({ where: { slug }, select: { id: true, plan: true, trialEndsAt: true, planUntil: true } });
   if (!b || items.length === 0) return NextResponse.json({ ok: false }, { status: 400 });
-  // El carrito es del plan Local en adelante: sin él no hay pedidos que contar
+  // El carrito es del plan Plus en adelante: sin él no hay pedidos que contar
   if (!limitsOf(b).cart) return NextResponse.json({ ok: false }, { status: 403 });
 
   await prisma.$transaction([

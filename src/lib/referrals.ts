@@ -72,7 +72,7 @@ export async function awardReferral(
 export const REDEEM_ERRORS = {
   "no-existe": "Ese premio no existe.",
   "sin-vencimiento": "Tu plan no tiene fecha de vencimiento: no necesitas canjear.",
-  "tiene-destacado": "Ya tienes Destacado: canjea un mes de Destacado para sumarle tiempo.",
+  "tiene-destacado": "Ya tienes Premium: canjea un mes de Premium para sumarle tiempo.",
   "faltan-puntos": "Aún no te alcanzan los puntos para ese premio.",
 } as const;
 export type RedeemError = keyof typeof REDEEM_ERRORS;

@@ -1,5 +1,5 @@
 /**
- * Festivos de Colombia y temporadas turísticas, para el banner de los negocios Destacado.
+ * Festivos de Colombia y temporadas turísticas, para el banner de los negocios Premium.
  * Festivos según la Ley 51 de 1983 (Ley Emiliani): varios se corren al lunes siguiente.
  */
 

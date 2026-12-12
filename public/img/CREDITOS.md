@@ -8,6 +8,9 @@
 | cat-bares.jpg | https://www.pexels.com/photo/27897615/ (Wolrider YURTSEVEN) |
 | cat-hoteles.jpg | https://www.pexels.com/photo/16144274/ |
 | cat-talleres.jpg | https://www.pexels.com/photo/3822843/ (Andrea Piacquadio) |
+| cat-supermercados.jpg | https://www.pexels.com/photo/4971949/ (Gustavo Fring) |
+| cat-peluquerias.jpg | https://www.pexels.com/photo/3993312/ (cottonbro studio) |
+| cat-barberias.jpg | https://www.pexels.com/photo/1836983/ (Th2city Santana) |
 | cat-panaderia.jpg | https://www.pexels.com/photo/1287278/ |
 | cat-ferreteria.jpg | https://www.pexels.com/photo/19756443/ (vijesh vijayan) |
 | cat-drogueria.jpg | https://www.pexels.com/photo/8657370/ (cottonbro studio) |

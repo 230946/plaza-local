@@ -44,7 +44,7 @@ export function ProductEditor({ slug, products, maxVisible }: { slug: string; pr
 
       {full ? (
         <p className="box small" style={{ margin: 0 }}>
-          Tu plan muestra hasta {maxVisible} productos. Mejora a Local para agregar más.
+          Tu plan muestra hasta {maxVisible} productos. Mejora a Plus para agregar más.
         </p>
       ) : (
       <form

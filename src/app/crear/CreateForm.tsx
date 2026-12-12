@@ -169,7 +169,7 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
           </div>
           {plan === "vitrina" && products.length > (VITRINA.maxProducts ?? Infinity) && (
             <p className="small" style={{ margin: 0 }}>
-              Al terminar la prueba, Vitrina muestra los primeros {VITRINA.maxProducts}. Los demás quedan guardados y vuelven a verse con Local.
+              Al terminar la prueba, Vitrina muestra los primeros {VITRINA.maxProducts}. Los demás quedan guardados y vuelven a verse con Plus.
             </p>
           )}
           <input type="hidden" name="products" value={JSON.stringify(products)} />
@@ -208,6 +208,9 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
             <label>TikTok<input name="tiktok" maxLength={30} placeholder="usuario" value={d.tiktok} onChange={onText("tiktok")} /></label>
           </div>
           <label>Facebook<input name="facebook" maxLength={50} placeholder="nombre de la página" value={d.facebook} onChange={onText("facebook")} /></label>
+          <label>¿Tienes página web? <small className="small">(se muestra con los planes Plus y Premium)</small>
+            <input name="website" type="text" inputMode="url" maxLength={200} placeholder="minegocio.com" autoComplete="url" />
+          </label>
         </fieldset>
 
         {/* Paso 4: plan y PIN */}
@@ -222,11 +225,11 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
             ))}
           </div>
           <div className="ok-box small" style={{ color: "inherit" }}>
-            <b>Empiezas con {TRIAL_DAYS} días del plan Local gratis</b>, sin tarjeta: carrito de pedidos, estadísticas y código QR.
+            <b>Empiezas con {TRIAL_DAYS} días del plan Plus gratis</b>, sin tarjeta: carrito de pedidos, estadísticas y código QR.
           </div>
           <p className="small" style={{ margin: 0 }}>
             {plan === "vitrina"
-              ? `Después sigues gratis con Vitrina (hasta ${VITRINA.maxProducts} productos y ${VITRINA.maxPhotos} fotos visibles, sin enlaces a tus redes), o te quedas con Local desde tu panel.`
+              ? `Después sigues gratis con Vitrina (hasta ${VITRINA.maxProducts} productos y ${VITRINA.maxPhotos} fotos visibles, sin enlaces a tus redes), o te quedas con Plus desde tu panel.`
               : "Tu plan se activa cuando confirmemos el pago. No pierdes nada de lo que subas."}
           </p>
           <label>PIN para entrar a tu panel (4 números; anótalo)

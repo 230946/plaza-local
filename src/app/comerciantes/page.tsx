@@ -20,7 +20,7 @@ const BENEFITS = [
 const FAQ = [
   ["¿Necesito saber de tecnología?", "No. Creas tu página desde el celular en unos minutos: nombre, WhatsApp, productos y listo. Si prefieres, te la montamos nosotros."],
   ["¿Cómo me pagan los clientes?", "Como siempre: el pedido te llega por WhatsApp y acuerdas el pago directo con el cliente (efectivo, Nequi, transferencia…)."],
-  ["¿Qué pasa al terminar la prueba gratis?", `Durante ${TRIAL_DAYS} días tienes el plan Local completo. Si no pagas, tu página sigue publicada en el plan Vitrina gratis; no se borra nada.`],
+  ["¿Qué pasa al terminar la prueba gratis?", `Durante ${TRIAL_DAYS} días tienes el plan Plus completo. Si no pagas, tu página sigue publicada en el plan Vitrina gratis; no se borra nada.`],
   ["¿Puedo cambiar mis precios y productos?", "Sí, cuando quieras, desde tu panel con tu PIN. Los cambios se ven al instante."],
 ] as const;
 
@@ -129,7 +129,7 @@ export default async function Comerciantes() {
             ))}
           </div>
           <p style={{ marginTop: 18 }}>
-            <b>Prueba el plan Local {TRIAL_DAYS} días gratis, sin tarjeta.</b> Sin costo de implementación: te registras y publicas hoy mismo.
+            <b>Prueba el plan Plus {TRIAL_DAYS} días gratis, sin tarjeta.</b> Sin costo de implementación: te registras y publicas hoy mismo.
             ¿Prefieres que te lo montemos? Montaje opcional por $99.900.
           </p>
         </div>

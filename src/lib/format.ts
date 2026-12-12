@@ -45,6 +45,27 @@ export function initials(name: string) {
   return (w.map((x) => x[0]).join("") || name[0] || "?").toUpperCase();
 }
 
+/**
+ * Normaliza la dirección de una página web: agrega https:// si falta y solo acepta http(s) con un dominio real.
+ * Devuelve "" si viene vacía y null si no es válida.
+ */
+export function cleanWebsite(raw: string): string | null {
+  const s = raw.trim();
+  if (!s) return "";
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname) || u.username || u.password) return null;
+    const out = u.toString();
+    return out.length <= 200 ? out : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Dirección corta para mostrar: sin https://, www. ni la barra final. */
+export const shortWebsite = (url: string) => url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
+
 export const cleanHandle = (s: string) => s.trim().replace(/^@/, "").replace(/\s+/g, "");
 
 export const addMonths = (d: Date, months: number) => {

@@ -39,6 +39,12 @@ const PATHS = {
       <path d="M8.2 11l7.6-4M8.2 13l7.6 4" />
     </>
   ),
+  web: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </>
+  ),
   clock: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -55,6 +61,7 @@ const COLORS: Record<keyof typeof PATHS, string> = {
   tt: "currentColor",
   fb: "#1d6fd6",
   share: "#ff5a3c",
+  web: "#0b3d5c",
   clock: "currentColor",
 };
 

@@ -11,7 +11,7 @@ import { Referrals } from "./Referrals";
 import { PhotoEditor } from "./PhotoEditor";
 import { MenuImport } from "./MenuImport";
 import { menuReaderEnabled } from "@/lib/menuReader";
-import { lock } from "./actions";
+import { lock, setWebsite } from "./actions";
 import { effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
 import { colombiaDay } from "@/lib/format";
 import { ensureReferralCode } from "@/lib/referrals";
@@ -19,11 +19,11 @@ import { ensureReferralCode } from "@/lib/referrals";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel del dueño", robots: { index: false } };
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string; web?: string }> };
 
 export default async function AdminPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { nuevo, pagado, vida, canje } = await searchParams;
+  const { nuevo, pagado, vida, canje, web } = await searchParams;
   const b = await prisma.business.findUnique({
     where: { slug },
     include: {
@@ -94,8 +94,8 @@ export default async function AdminPage({ params, searchParams }: Props) {
   const pay = (plan: string) => `/negocio/${b.slug}/admin/pagar?plan=${plan}`;
   const unlock = (what: string) => (
     <div className="box locked">
-      <span className="small">{what} vienen con el plan Local.</span>
-      <Link className="btn ghost" href={pay("local")}>Mejorar a Local</Link>
+      <span className="small">Con el plan Plus: {what.charAt(0).toLowerCase() + what.slice(1)}.</span>
+      <Link className="btn ghost" href={pay("local")}>Mejorar a Plus</Link>
     </div>
   );
 
@@ -112,7 +112,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
       <div className="box planbox">
         <div>
           <span className="small">Tu plan</span>
-          <h3 style={{ margin: 0 }}>{daysLeft > 0 ? "Local · prueba gratis" : planName(now)}</h3>
+          <h3 style={{ margin: 0 }}>{daysLeft > 0 ? "Plus · prueba gratis" : planName(now)}</h3>
           {paid && b.planUntil && (
             <p className="small" style={{ margin: "4px 0 0" }}>
               Pagado hasta el {fecha(b.planUntil)}
@@ -126,13 +126,13 @@ export default async function AdminPage({ params, searchParams }: Props) {
           )}
           {daysLeft > 0 && (
             <p className="small" style={{ margin: "4px 0 0" }}>
-              Te {daysLeft === 1 ? "queda 1 día" : `quedan ${daysLeft} días`} de plan Local gratis. Después sigues gratis con Vitrina,
-              o te quedas con Local para no perder el carrito, las estadísticas y el QR.
+              Te {daysLeft === 1 ? "queda 1 día" : `quedan ${daysLeft} días`} de plan Plus gratis. Después sigues gratis con Vitrina,
+              o te quedas con Plus para no perder el carrito, las estadísticas y el QR.
             </p>
           )}
           {trialOver && (
             <p className="small" style={{ margin: "4px 0 0" }}>
-              Tu prueba de Local terminó. Tus productos y fotos siguen guardados: vuelven a verse todos al pasar a Local.
+              Tu prueba de Plus terminó. Tus productos y fotos siguen guardados: vuelven a verse todos al pasar a Plus.
             </p>
           )}
         </div>
@@ -142,7 +142,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
           )}
           {upgrades.map((p) => (
             <Link key={p.id} className={p.id === "local" ? "btn" : "btn ghost"} href={pay(p.id)}>
-              {daysLeft > 0 && p.id === "local" ? "Quedarme con Local" : `Mejorar a ${p.name}`} · {p.price}
+              {daysLeft > 0 && p.id === "local" ? "Quedarme con Plus" : `Mejorar a ${p.name}`} · {p.price}
             </Link>
           ))}
         </div>
@@ -156,7 +156,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
         {limits.stats ? (
           <div><b>{b.orders.toLocaleString("es-CO")}</b><span>pedidos enviados a WhatsApp</span></div>
         ) : (
-          <div><b aria-hidden="true">—</b><span>pedidos enviados a WhatsApp (plan Local)</span></div>
+          <div><b aria-hidden="true">—</b><span>pedidos enviados a WhatsApp (plan Plus)</span></div>
         )}
       </div>
       {limits.stats ? (<>
@@ -215,6 +215,21 @@ export default async function AdminPage({ params, searchParams }: Props) {
       <h3 id="fotos">Fotos de tu negocio</h3>
       <PhotoEditor slug={b.slug} logoUrl={b.logoUrl} coverUrl={b.coverUrl} photos={b.gallery} maxVisible={limits.maxPhotos} />
       {!limits.social && (b.instagram || b.tiktok || b.facebook) && unlock("Los enlaces a tu Instagram, TikTok y Facebook")}
+
+      <h3 id="web" style={{ scrollMarginTop: 90 }}>Tu página web</h3>
+      {web === "ok" && <div className="ok-box">Listo: guardamos tu página web.</div>}
+      {web === "mala" && <p className="err" role="alert">Esa dirección no parece una página web. Ejemplo: minegocio.com</p>}
+      {limits.social ? (
+        <form className="box f webform" action={setWebsite.bind(null, b.slug)}>
+          <label>Dirección de tu página web
+            <input name="website" type="text" inputMode="url" maxLength={200} placeholder="minegocio.com" defaultValue={b.website} autoComplete="url" />
+          </label>
+          <button className="btn" type="submit">Guardar</button>
+          <p className="small" style={{ margin: 0 }}>Sale como botón «Página web» en tu perfil. Déjala vacía para quitarla.</p>
+        </form>
+      ) : (
+        unlock("El enlace a tu página web")
+      )}
 
       <h3>Editar menú</h3>
       {menuReaderEnabled() && <MenuImport slug={b.slug} />}

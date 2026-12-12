@@ -23,13 +23,19 @@ const CAT_IMG: Record<string, string> = {
   Bares: "/img/cat-bares.jpg",
   Hoteles: "/img/cat-hoteles.jpg",
   Panadería: "/img/cat-panaderia.jpg",
+  Supermercados: "/img/cat-supermercados.jpg",
   Ferretería: "/img/cat-ferreteria.jpg",
   Talleres: "/img/cat-talleres.jpg",
   Droguería: "/img/cat-drogueria.jpg",
+  Peluquerías: "/img/cat-peluquerias.jpg",
+  Barberías: "/img/cat-barberias.jpg",
   Ropa: "/img/cat-ropa.jpg",
   Mascotas: "/img/cat-mascotas.jpg",
   Tecnología: "/img/cat-tecnologia.jpg",
 };
+
+/** Guion opcional para nombres largos: en celulares pequeños parten como «Super-mercados». */
+const SOFT_BREAK: Record<string, string> = { Supermercados: "Super\u00admercados", Peluquerías: "Pelu\u00adquerías" };
 
 const CRAVINGS = ["🍕 Pizza", "🍦 Helado", "🍗 Pollo asado", "🥐 Pan", "🔧 Ferretería"];
 
@@ -43,7 +49,7 @@ type Row = Prisma.BusinessGetPayload<{ select: typeof select }>;
 
 function toCard(b: Row, now: Date): CardData {
   const l = limitsOf(b, now);
-  const social = l.social ? {} : { instagram: "", tiktok: "", facebook: "" }; // redes desde el plan Local
+  const social = l.social ? {} : { instagram: "", tiktok: "", facebook: "" }; // redes desde el plan Plus
   return { ...b, ...social, open: isOpen(b.openHour, b.closeHour, now), featured: l.featured };
 }
 
@@ -105,7 +111,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   const otherZones = ZONES.filter((z) => z !== zona)
     .map((z) => [z, all.filter((b) => b.zone === z).length] as const)
     .filter(([, n]) => n > 0);
-  // Banner de temporada (puentes festivos, Semana Santa, vacaciones): solo negocios Destacado.
+  // Banner de temporada (puentes festivos, Semana Santa, vacaciones): solo negocios Premium.
   // En desarrollo, ?fecha=2027-03-22 permite ver cómo se vería otro día.
   const seasonDate = process.env.NODE_ENV !== "production" && sp.fecha ? new Date(`${sp.fecha}T17:00:00Z`) : now;
   const season = !filtering ? seasonOn(seasonDate) : null;
@@ -200,7 +206,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={CAT_IMG[c]} alt="" loading="lazy" />
                 <span>
-                  <b>{c}</b>
+                  <b>{SOFT_BREAK[c] ?? c}</b>
                   <small>{perCat[c] ? `${perCat[c]} ${perCat[c] === 1 ? "negocio" : "negocios"}` : "Muy pronto"}</small>
                 </span>
               </Link>

@@ -4,7 +4,7 @@ import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { checkPin, grantOwner, isOwner, revokeOwner } from "@/lib/auth";
-import { onlyDigits, slugify } from "@/lib/format";
+import { cleanWebsite, onlyDigits, slugify } from "@/lib/format";
 import { fromLocalInput } from "@/lib/posts";
 import { saveImage } from "@/lib/uploads";
 import { redirect } from "next/navigation";
@@ -222,7 +222,7 @@ export async function addPhoto(slug: string, fd: FormData): Promise<PhotoResult>
     if (!b) return { error: "No encontré tu negocio." };
     const max = Math.min(limitsOf(b).maxPhotos ?? MAX_GALLERY, MAX_GALLERY);
     if (b._count.gallery >= max)
-      return { error: max < MAX_GALLERY ? `Tu plan permite ${max} fotos. Quita una o pasa al plan Local para subir todas las que quieras.` : `Llegaste a ${max} fotos. Quita alguna para subir otra.` };
+      return { error: max < MAX_GALLERY ? `Tu plan permite ${max} fotos. Quita una o pasa al plan Plus para subir todas las que quieras.` : `Llegaste a ${max} fotos. Quita alguna para subir otra.` };
     const url = await saveImage(fd.get("file") as File | null);
     if (!url) return { error: "Elige una foto." };
     const last = await prisma.galleryImage.findFirst({ where: { businessId: id }, orderBy: { position: "desc" }, select: { position: true } });
@@ -269,10 +269,21 @@ export async function addProducts(slug: string, items: MenuItem[]): Promise<{ ad
       section: (typeof p.section === "string" && p.section.trim() ? p.section.trim() : "Menú").slice(0, 30),
       description: (typeof p.description === "string" ? p.description.trim() : "").slice(0, 80),
     }));
-  if (!clean.length) return { added: 0, error: room === 0 ? `Tu plan permite ${max} productos. Pasa al plan Local para agregar más.` : "No hay productos para agregar." };
+  if (!clean.length) return { added: 0, error: room === 0 ? `Tu plan permite ${max} productos. Pasa al plan Plus para agregar más.` : "No hay productos para agregar." };
   const last = await prisma.product.findFirst({ where: { businessId }, orderBy: { position: "desc" }, select: { position: true } });
   const start = (last?.position ?? -1) + 1;
   await prisma.product.createMany({ data: clean.map((p, i) => ({ ...p, businessId, position: start + i })) });
   refresh(slug);
   return { added: clean.length, error: clean.length < items.length ? `Se agregaron ${clean.length}: tu plan no permite más.` : undefined };
+}
+
+// ---- Página web del negocio (se muestra desde el plan Plus) ----
+
+export async function setWebsite(slug: string, fd: FormData) {
+  const id = await ownBusiness(slug);
+  const website = cleanWebsite(String(fd.get("website") ?? "").slice(0, 200));
+  if (website === null) redirect(`/negocio/${slug}/admin?web=mala#web`);
+  await prisma.business.update({ where: { id }, data: { website } });
+  refresh(slug);
+  redirect(`/negocio/${slug}/admin?web=ok#web`);
 }

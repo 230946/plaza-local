@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { grantOwner, hashPin, isValidPin } from "@/lib/auth";
 import { saveImage } from "@/lib/uploads";
 import { CATEGORIES, CATEGORY_COLORS, isPlanId, trialEnd, ZONES } from "@/lib/constants";
-import { cleanHandle, onlyDigits, slugify } from "@/lib/format";
+import { cleanHandle, cleanWebsite, onlyDigits, slugify } from "@/lib/format";
 import { awardReferral, findReferrer } from "@/lib/referrals";
 import { headers } from "next/headers";
 import { allowMenuRead, readMenu, type ReadResult } from "@/lib/menuReader";
@@ -58,6 +58,8 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
     !products.length && "al menos un producto",
   ].filter(Boolean);
   if (missing.length) return { error: `Falta ${missing.join(", ")}.` };
+  const website = cleanWebsite(str(fd, "website", 200));
+  if (website === null) return { error: "Revisa la dirección de tu página web (ejemplo: minegocio.com)." };
   if (!CATEGORIES.includes(category as never)) return { error: "Elige una categoría." };
   if (!ZONES.includes(zone as never)) return { error: "Elige tu municipio." };
   if (!(openHour >= 0 && openHour < 24 && closeHour > openHour && closeHour <= 24))
@@ -94,13 +96,14 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
         instagram: cleanHandle(str(fd, "instagram", 30)),
         tiktok: cleanHandle(str(fd, "tiktok", 30)),
         facebook: cleanHandle(str(fd, "facebook", 50)),
+        website,
         delivery: fd.get("delivery") === "on",
         color: CATEGORY_COLORS[category] ?? "#0b3d5c",
         logoUrl, coverUrl,
         pinHash,
         plan: "vitrina",
         requestedPlan,
-        trialEndsAt: trialEnd(), // prueba gratis de Local (TRIAL_DAYS)
+        trialEndsAt: trialEnd(), // prueba gratis de Plus (TRIAL_DAYS)
         // Se guardan todos; el límite del plan se aplica al mostrar la página (ver PLAN_LIMITS).
         products: { create: products.map((p, i) => ({ ...p, position: i })) },
         gallery: { create: gallery.map((url, i) => ({ url, position: i })) },

@@ -21,6 +21,8 @@ model Business {
   instagram String   @default("")
   tiktok    String   @default("")
   facebook  String   @default("")
+  /// Página web propia del negocio (se muestra desde el plan Plus)
+  website   String   @default("")
   openHour  Int      @default(8)
   closeHour Int      @default(20)
   delivery  Boolean  @default(false)

@@ -1,4 +1,4 @@
-/** Días de plan Local gratis al crear la página. */
+/** Días de plan Plus gratis al crear la página. */
 export const TRIAL_DAYS = 30;
 
 export const ZONES = ["Girardot", "Flandes", "Ricaurte", "Melgar"] as const;
@@ -19,9 +19,12 @@ export const CATEGORIES = [
   "Bares",
   "Hoteles",
   "Panadería",
+  "Supermercados",
   "Ferretería",
   "Talleres",
   "Droguería",
+  "Peluquerías",
+  "Barberías",
   "Ropa",
   "Mascotas",
   "Tecnología",
@@ -34,9 +37,12 @@ export const CATEGORY_ICON: Record<string, string> = {
   Bares: "🍹",
   Hoteles: "🏨",
   Panadería: "🥐",
+  Supermercados: "🛒",
   Ferretería: "🔧",
   Talleres: "🛠️",
   Droguería: "💊",
+  Peluquerías: "💇‍♀️",
+  Barberías: "💈",
   Ropa: "👕",
   Mascotas: "🐾",
   Tecnología: "📱",
@@ -48,9 +54,12 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Bares: "#7a1f3d",
   Hoteles: "#0e7c86",
   Panadería: "#d98a1f",
+  Supermercados: "#c2410c",
   Ferretería: "#0b3d5c",
   Talleres: "#4a5563",
   Droguería: "#1f9d55",
+  Peluquerías: "#b0367c",
+  Barberías: "#1e3a5f",
   Ropa: "#8e3ab8",
   Mascotas: "#6b4fd1",
   Tecnología: "#1d6fa5",
@@ -80,7 +89,7 @@ export const PLANS: {
   },
   {
     id: "local",
-    name: "Local",
+    name: "Plus",
     cta: `Probar ${TRIAL_DAYS} días gratis`,
     price: "$55.900",
     period: "/ mes",
@@ -88,7 +97,7 @@ export const PLANS: {
     highlight: true,
     features: [
       "Menú con secciones, descripciones y QR",
-      "Enlaces a tu Facebook, Instagram y TikTok",
+      "Enlaces a tu Facebook, Instagram, TikTok y página web",
       "Productos ilimitados y hasta 40 fotos",
       "Pedidos con carrito a WhatsApp",
       "Estadísticas de pedidos y lo más pedido",
@@ -97,11 +106,11 @@ export const PLANS: {
   },
   {
     id: "destacado",
-    name: "Destacado",
+    name: "Premium",
     price: "$79.900",
     period: "/ mes",
-    cta: "Elegir Destacado",
-    features: ["Todo lo del plan Local", "Primero en su categoría y en el inicio", "Banner en temporada y puentes festivos", "Hasta 20 eventos o planes en Vida local"],
+    cta: "Elegir Premium",
+    features: ["Todo lo del plan Plus", "Primero en su categoría y en el inicio", "Banner en temporada y puentes festivos", "Hasta 20 eventos o planes en Vida local"],
   },
 ];
 
@@ -118,7 +127,7 @@ export type PlanLimits = {
   stats: boolean;
   /** Código QR descargable en el panel. */
   qr: boolean;
-  /** Enlaces a Facebook, Instagram y TikTok en la página y la tarjeta (Vitrina: solo WhatsApp, llamada y mapa). */
+  /** Enlaces a Facebook, Instagram, TikTok y página web en la página y la tarjeta (Vitrina: solo WhatsApp, llamada y mapa). */
   social: boolean;
   /** Primero en su categoría y en el inicio. */
   featured: boolean;
@@ -143,9 +152,9 @@ export const planName = (plan: string) => PLANS.find((p) => p.id === plan)?.name
 /** Opciones de la pantalla "Pagar mi plan". amount es lo que se cobra en Bold (pesos, sin decimales). */
 export type PayOption = { id: string; plan: PlanId; period: "mes" | "año"; months: number; name: string; amount: number; price: string; note: string };
 export const PAY_OPTIONS: PayOption[] = [
-  { id: "local-mes", plan: "local", period: "mes", months: 1, name: "Local mensual", amount: 55_900, price: "$55.900", note: "Pagas mes a mes" },
-  { id: "local-anual", plan: "local", period: "año", months: 12, name: "Local anual", amount: 559_000, price: "$559.000", note: "Un solo pago al año: 2 meses gratis" },
-  { id: "destacado-mes", plan: "destacado", period: "mes", months: 1, name: "Destacado mensual", amount: 79_900, price: "$79.900", note: "Todo lo de Local y primero en tu categoría" },
+  { id: "local-mes", plan: "local", period: "mes", months: 1, name: "Plus mensual", amount: 55_900, price: "$55.900", note: "Pagas mes a mes" },
+  { id: "local-anual", plan: "local", period: "año", months: 12, name: "Plus anual", amount: 559_000, price: "$559.000", note: "Un solo pago al año: 2 meses gratis" },
+  { id: "destacado-mes", plan: "destacado", period: "mes", months: 1, name: "Premium mensual", amount: 79_900, price: "$79.900", note: "Todo lo de Plus y primero en tu categoría" },
 ];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -159,7 +168,7 @@ const paidActive = (b: PlanState, now = new Date()) => b.plan !== "vitrina" && i
 export const planExpired = (b: PlanState, now = new Date()) => b.plan !== "vitrina" && !!b.planUntil && b.planUntil <= now;
 
 /**
- * El plan que el negocio tiene hoy: el pagado mientras no venza, o Local durante la prueba gratis; si no, Vitrina.
+ * El plan que el negocio tiene hoy: el pagado mientras no venza, o Plus durante la prueba gratis; si no, Vitrina.
  * Úsalo siempre en lugar de b.plan.
  */
 export const effectivePlan = (b: PlanState, now = new Date()): PlanId =>
@@ -180,8 +189,8 @@ export const REFERRAL_POINTS = {
 /** Premios que se canjean con puntos desde el panel del dueño. */
 export type Prize = { id: string; name: string; points: number; plan: Exclude<PlanId, "vitrina">; months: number };
 export const PRIZES: Prize[] = [
-  { id: "local-1m", name: "1 mes de plan Local", points: 50, plan: "local", months: 1 },
-  { id: "destacado-1m", name: "1 mes de plan Destacado", points: 80, plan: "destacado", months: 1 },
+  { id: "local-1m", name: "1 mes de plan Plus", points: 50, plan: "local", months: 1 },
+  { id: "destacado-1m", name: "1 mes de plan Premium", points: 80, plan: "destacado", months: 1 },
 ];
 
 /** Recorta una lista al límite del plan (null = sin límite). */

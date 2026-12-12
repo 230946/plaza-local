@@ -41,7 +41,7 @@ export default async function PagarPage({ params, searchParams }: Props) {
       <p className="small" style={{ margin: 0 }}><Link href={admin}>← Volver a mi panel</Link></p>
       <h1 style={{ fontSize: 30, fontWeight: 800 }}>Pagar mi plan</h1>
       <p className="small" style={{ marginTop: 0 }}>
-        Plan actual: <b>{daysLeft > 0 ? `Local (prueba gratis, ${daysLeft} días)` : planName(now)}</b>
+        Plan actual: <b>{daysLeft > 0 ? `Plus (prueba gratis, ${daysLeft} días)` : planName(now)}</b>
         {paid && b.planUntil ? `, pagado hasta el ${fecha(b.planUntil)}` : ""}.
         Pagas en línea con tarjeta, PSE o Nequi, sin comisiones por tus ventas.
       </p>
