@@ -57,6 +57,7 @@ fi
 echo "▶ Compilando (puede tardar unos minutos)"
 # .next/cache se conserva entre publicaciones: Next solo recompila lo que cambió
 export NEXT_TELEMETRY_DISABLED=1
+export PLAZA_SERVIDOR=1 # sin revisión de tipos: ya se hizo en el PC (ver next.config.ts)
 npm run build
 
 echo "▶ Reiniciando"

@@ -10,6 +10,10 @@ $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $llave = Join-Path $HOME ".ssh\bunnydjpos_deploy"
 
+Write-Host "▶ Revisando el código"
+npm run typecheck
+if ($LASTEXITCODE -ne 0) { Write-Host "❌ Hay errores en el código: corrígelos antes de publicar."; exit 1 }
+
 if (git status --porcelain) {
   Write-Host "▶ Guardando cambios: $Mensaje"
   git add -A
