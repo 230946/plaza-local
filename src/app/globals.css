@@ -258,11 +258,18 @@ fieldset[hidden] { display: none; }
 
 /* categorías con foto */
 .cats-sec { background: radial-gradient(1200px 400px at 10% 0%, color-mix(in srgb, var(--sun) 22%, transparent), transparent), radial-gradient(900px 400px at 100% 100%, color-mix(in srgb, var(--coral) 16%, transparent), transparent); }
-.cat-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+/* 5 por fila (10 columnas, cada foto ocupa 2). Si la última fila queda incompleta, sus fotos se estiran para llenarla. */
+.cat-tiles { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 14px; }
+.cat-tiles .tile { grid-column: span 2; }
+@media (min-width: 901px) {
+  .cat-tiles .tile:last-child:nth-child(5n + 1) { grid-column: 1 / -1; aspect-ratio: 7 / 1; }
+  .cat-tiles .tile:nth-last-child(2):nth-child(5n + 1), .cat-tiles .tile:last-child:nth-child(5n + 2) { grid-column: span 5; aspect-ratio: 7 / 2; }
+}
 @media (max-width: 900px) {
-  .cat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* Si queda una categoría sola en la última fila, ocupa todo el ancho */
+  /* 3 por fila (6 columnas, cada foto ocupa 2) */
+  .cat-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .cat-tiles .tile:last-child:nth-child(3n + 1) { grid-column: 1 / -1; aspect-ratio: 3 / 1; }
+  .cat-tiles .tile:nth-last-child(2):nth-child(3n + 1), .cat-tiles .tile:last-child:nth-child(3n + 2) { grid-column: span 3; aspect-ratio: 3 / 2; }
 }
 .tile { position: relative; overflow: hidden; border-radius: 20px; aspect-ratio: 4 / 3; color: #fff; text-decoration: none; display: flex; align-items: flex-end; box-shadow: 0 10px 26px rgb(0 0 0 / .14); animation: rise .6s cubic-bezier(.2, .7, .2, 1) both; transition: transform .2s, box-shadow .2s; }
 .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
@@ -569,3 +576,69 @@ fieldset[hidden] { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ===== Banner de temporada (puentes festivos, Semana Santa, vacaciones): negocios Destacado ===== */
+.season { padding: 26px max(5vw, 16px) 30px; color: #fff; background: radial-gradient(700px 260px at 0% 0%, rgb(255 199 39 / .35), transparent), radial-gradient(800px 300px at 100% 100%, rgb(255 45 117 / .35), transparent), linear-gradient(135deg, #0b3d5c, #10212d 60%, #3a1030); }
+.season-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.season-emoji { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 18px; font-size: 30px; background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18); }
+.season-head h2 { font-size: clamp(22px, 3vw, 32px); font-weight: 800; line-height: 1.1; }
+.season-head p { margin: 4px 0 0; opacity: .85; }
+.season-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 340px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; scrollbar-width: none; }
+.season-rail::-webkit-scrollbar { display: none; }
+.season-card { position: relative; display: flex; align-items: flex-end; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; color: #fff; text-decoration: none; scroll-snap-align: start; background: var(--brand, #0b3d5c); box-shadow: 0 14px 34px rgb(0 0 0 / .35); transition: transform .2s; }
+.season-card:hover { transform: translateY(-4px); }
+.season-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.season-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / .82), rgb(0 0 0 / 0) 65%); }
+.season-ph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 64px; }
+.season-txt { position: relative; z-index: 1; display: grid; gap: 2px; padding: 14px 16px; }
+.season-txt small { font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--sun); }
+.season-txt b { font-size: 20px; font-weight: 800; }
+.season-txt em { font-style: normal; font-size: 14px; opacity: .88; }
+@media (max-width: 600px) {
+  .season { padding: 20px 16px 22px; }
+  .season-rail { grid-auto-columns: 82%; margin: 0 -16px; padding: 0 16px 4px; scroll-padding: 0 16px; }
+  .season-emoji { width: 46px; height: 46px; font-size: 24px; border-radius: 14px; }
+}
+
+/* ===== Panel: fotos del negocio ===== */
+.photos { display: grid; gap: 14px; }
+.photos input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.photos-brand { display: grid; grid-template-columns: 120px 1fr; gap: 12px; }
+.photo-pick, .photo-add { position: relative; display: grid; place-items: center; align-content: center; gap: 6px; min-height: 120px; border-radius: 14px; border: 2px dashed var(--line); background: var(--bg); text-align: center; overflow: hidden; cursor: pointer; transition: border-color .15s; }
+.photo-pick:hover, .photo-add:hover { border-color: var(--coral); }
+.photo-pick img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-pick.is-logo img { object-fit: contain; background: #fff; padding: 8px; }
+.photo-pick > span, .photo-add > span { font-size: 30px; line-height: 1; }
+.photo-pick b { position: relative; z-index: 1; font-size: 13.5px; }
+.photo-pick:has(img) b { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 5px 8px; border-radius: 99px; color: #fff; background: rgb(16 33 45 / .78); }
+.photo-pick:has(img) { border-style: solid; }
+.photos-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.photos-grid figure { position: relative; margin: 0; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--bg); }
+.photos-grid figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photos-grid figure.hidden-plan img { opacity: .4; }
+.photos-grid figcaption { position: absolute; left: 6px; right: 6px; bottom: 6px; font-size: 11px; font-weight: 700; text-align: center; color: #fff; background: rgb(16 33 45 / .8); border-radius: 8px; padding: 3px 4px; }
+.photos-grid figure button { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border: 0; border-radius: 50%; font-size: 13px; color: #fff; background: rgb(16 33 45 / .75); cursor: pointer; }
+.photo-add { min-height: 0; aspect-ratio: 1; }
+.photo-add b { font-size: 13px; }
+
+/* ===== Foto del menú → productos ===== */
+.mread { display: grid; gap: 10px; margin-bottom: 12px; }
+.mread-pick { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 2px dashed color-mix(in srgb, var(--coral) 55%, var(--line)); background: color-mix(in srgb, var(--sun) 12%, var(--card)); cursor: pointer; transition: border-color .15s, transform .15s; }
+.mread-pick:hover { border-color: var(--coral); transform: translateY(-1px); }
+.mread-pick > span:first-child { font-size: 30px; line-height: 1; }
+.mread-pick > span:nth-child(2) { display: grid; gap: 2px; }
+.mread-pick small { color: var(--mut); font-size: 13.5px; }
+.mread-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.mread-pick[aria-busy="true"] { opacity: .6; }
+.mread-list { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--card); box-shadow: 0 2px 12px rgb(0 0 0 / .06); }
+.mread-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 110px; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.mread-row.off { opacity: .45; }
+.mread-row input[type="checkbox"] { width: 22px; height: 22px; }
+.mread-row span { display: grid; gap: 2px; min-width: 0; }
+.mread-row span input, .mread-price { min-height: 40px; border: 2px solid var(--line); border-radius: 10px; padding: 0 10px; background: var(--bg); font-size: 15px; width: 100%; }
+.mread-row span input { font-weight: 700; }
+.mread-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mread-price { text-align: right; }
+.mread-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 600px) { .mread-row { grid-template-columns: auto minmax(0, 1fr) 92px; gap: 8px; } }

@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <span>© {new Date().getFullYear()} Plaza Local · por DJPOS</span>
           <Link href="/comerciantes">¿Tienes un negocio?</Link>
         </footer>
-        <SupportChat whatsapp={process.env.PLAZA_WHATSAPP ?? ""} />
+        <SupportChat whatsapp={process.env.PLAZA_WHATSAPP ?? ""} menuReader={!!process.env.ANTHROPIC_API_KEY} />
       </body>
     </html>
   );

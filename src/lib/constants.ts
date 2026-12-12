@@ -20,6 +20,7 @@ export const CATEGORIES = [
   "Hoteles",
   "Panadería",
   "Ferretería",
+  "Talleres",
   "Droguería",
   "Ropa",
   "Mascotas",
@@ -34,6 +35,7 @@ export const CATEGORY_ICON: Record<string, string> = {
   Hoteles: "🏨",
   Panadería: "🥐",
   Ferretería: "🔧",
+  Talleres: "🛠️",
   Droguería: "💊",
   Ropa: "👕",
   Mascotas: "🐾",
@@ -47,6 +49,7 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Hoteles: "#0e7c86",
   Panadería: "#d98a1f",
   Ferretería: "#0b3d5c",
+  Talleres: "#4a5563",
   Droguería: "#1f9d55",
   Ropa: "#8e3ab8",
   Mascotas: "#6b4fd1",
@@ -73,7 +76,7 @@ export const PLANS: {
     price: "$0",
     period: "/ mes",
     cta: "Empezar gratis",
-    features: ["Página con logo, portada y redes", "Botones de WhatsApp, llamada y mapa", "Hasta 10 productos y 3 fotos", "Cuántas personas ven tu página", "1 evento o plan en Vida local"],
+    features: ["Página con logo y portada", "Botones de WhatsApp, llamada y mapa", "Hasta 10 productos y 3 fotos", "Cuántas personas ven tu página", "1 evento o plan en Vida local"],
   },
   {
     id: "local",
@@ -85,7 +88,8 @@ export const PLANS: {
     highlight: true,
     features: [
       "Menú con secciones, descripciones y QR",
-      "Productos y fotos ilimitados",
+      "Enlaces a tu Facebook, Instagram y TikTok",
+      "Productos ilimitados y hasta 40 fotos",
       "Pedidos con carrito a WhatsApp",
       "Estadísticas de pedidos y lo más pedido",
       "Hasta 5 eventos o planes en Vida local",
@@ -114,6 +118,8 @@ export type PlanLimits = {
   stats: boolean;
   /** Código QR descargable en el panel. */
   qr: boolean;
+  /** Enlaces a Facebook, Instagram y TikTok en la página y la tarjeta (Vitrina: solo WhatsApp, llamada y mapa). */
+  social: boolean;
   /** Primero en su categoría y en el inicio. */
   featured: boolean;
   /** Publicaciones visibles a la vez en «Vida en el municipio». */
@@ -125,9 +131,9 @@ export type PlanLimits = {
  * Los límites se aplican al mostrar: nada se borra, así al subir de plan todo aparece de inmediato.
  */
 export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
-  vitrina: { maxProducts: 10, maxPhotos: 3, sections: false, cart: false, stats: false, qr: false, featured: false, maxPosts: 1 },
-  local: { maxProducts: null, maxPhotos: null, sections: true, cart: true, stats: true, qr: true, featured: false, maxPosts: 5 },
-  destacado: { maxProducts: null, maxPhotos: null, sections: true, cart: true, stats: true, qr: true, featured: true, maxPosts: 20 },
+  vitrina: { maxProducts: 10, maxPhotos: 3, sections: false, cart: false, stats: false, qr: false, social: false, featured: false, maxPosts: 1 },
+  local: { maxProducts: null, maxPhotos: null, sections: true, cart: true, stats: true, qr: true, social: true, featured: false, maxPosts: 5 },
+  destacado: { maxProducts: null, maxPhotos: null, sections: true, cart: true, stats: true, qr: true, social: true, featured: true, maxPosts: 20 },
 };
 
 export const isPlanId = (v: unknown): v is PlanId => PLANS.some((p) => p.id === v);

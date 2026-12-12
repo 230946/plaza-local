@@ -6,6 +6,7 @@ import { postCardSelect, visiblePost } from "@/lib/posts";
 import { clientZone, isZone } from "@/lib/zone";
 import { PostCard } from "@/components/PostCard";
 import { isOpen } from "@/lib/format";
+import { seasonOn } from "@/lib/temporada";
 import { BusinessCard, type CardData } from "@/components/BusinessCard";
 import { ChipRow } from "@/components/ChipRow";
 import { MyPlaza } from "@/components/MyPlaza";
@@ -13,7 +14,7 @@ import { ZonePicker, ZoneSelect } from "@/components/ZoneSelect";
 
 export const dynamic = "force-dynamic";
 
-type Search = { q?: string; cat?: string; zona?: string };
+type Search = { q?: string; cat?: string; zona?: string; fecha?: string };
 
 /** Fotos de categoría (Pexels, licencia libre). Ver public/img/CREDITOS.md */
 const CAT_IMG: Record<string, string> = {
@@ -23,6 +24,7 @@ const CAT_IMG: Record<string, string> = {
   Hoteles: "/img/cat-hoteles.jpg",
   Panadería: "/img/cat-panaderia.jpg",
   Ferretería: "/img/cat-ferreteria.jpg",
+  Talleres: "/img/cat-talleres.jpg",
   Droguería: "/img/cat-drogueria.jpg",
   Ropa: "/img/cat-ropa.jpg",
   Mascotas: "/img/cat-mascotas.jpg",
@@ -40,7 +42,9 @@ const select = {
 type Row = Prisma.BusinessGetPayload<{ select: typeof select }>;
 
 function toCard(b: Row, now: Date): CardData {
-  return { ...b, open: isOpen(b.openHour, b.closeHour, now), featured: limitsOf(b, now).featured };
+  const l = limitsOf(b, now);
+  const social = l.social ? {} : { instagram: "", tiktok: "", facebook: "" }; // redes desde el plan Local
+  return { ...b, ...social, open: isOpen(b.openHour, b.closeHour, now), featured: l.featured };
 }
 
 function hrefWith(current: Search, patch: Partial<Search>) {
@@ -101,6 +105,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   const otherZones = ZONES.filter((z) => z !== zona)
     .map((z) => [z, all.filter((b) => b.zone === z).length] as const)
     .filter(([, n]) => n > 0);
+  // Banner de temporada (puentes festivos, Semana Santa, vacaciones): solo negocios Destacado.
+  // En desarrollo, ?fecha=2027-03-22 permite ver cómo se vería otro día.
+  const seasonDate = process.env.NODE_ENV !== "production" && sp.fecha ? new Date(`${sp.fecha}T17:00:00Z`) : now;
+  const season = !filtering ? seasonOn(seasonDate) : null;
+  const seasonal = featured.length ? featured : all.filter((b) => b.featured); // si en su municipio no hay, los de la región
   const perCat = Object.fromEntries(CATEGORIES.map((c) => [c, near.filter((b) => b.category === c).length]));
 
   return (
@@ -147,6 +156,37 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
           </dl>
         </div>
       </section>
+
+      {season && seasonal.length > 0 && (
+        <section className="season" aria-label={season.title}>
+          <div className="wrap">
+            <div className="season-head">
+              <span className="season-emoji" aria-hidden="true">{season.emoji}</span>
+              <div>
+                <h2>{season.title}</h2>
+                <p>{season.subtitle}</p>
+              </div>
+            </div>
+            <div className="season-rail">
+              {seasonal.map((b) => (
+                <Link key={b.slug} href={`/negocio/${b.slug}`} className="season-card" style={{ "--brand": b.color } as React.CSSProperties}>
+                  {b.coverUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={b.coverUrl} alt="" loading="lazy" />
+                  ) : (
+                    <span className="season-ph" aria-hidden="true">{CATEGORY_ICON[b.category] ?? "⭐"}</span>
+                  )}
+                  <span className="season-txt">
+                    <small>★ Destacado · {b.category}{b.zone ? ` · ${b.zone}` : ""}</small>
+                    <b>{b.name}</b>
+                    {b.slogan && <em>{b.slogan}</em>}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="band cats-sec">
         <div className="wrap">

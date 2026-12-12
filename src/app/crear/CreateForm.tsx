@@ -4,7 +4,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { BusinessCard } from "@/components/BusinessCard";
 import { CATEGORIES, CATEGORY_COLORS, PLAN_LIMITS, PLANS, SECTION_SUGGESTIONS, TRIAL_DAYS, ZONES, type PlanId } from "@/lib/constants";
 import { cleanHandle, cop, hh, onlyDigits } from "@/lib/format";
-import { createBusiness, type CreateState } from "./actions";
+import { createBusiness, readMenuPhoto, type CreateState } from "./actions";
+import { MenuPhotoReader } from "@/components/MenuPhotoReader";
 
 type DraftProduct = { name: string; price: number; section: string; description: string };
 
@@ -21,7 +22,7 @@ const STEPS = [
   { title: "Publicar", hint: "Elige tu plan y un PIN para entrar a tu panel." },
 ] as const;
 
-export function CreateForm({ initialPlan, initialRef, referrerName }: { initialPlan: PlanId; initialRef: string; referrerName: string | null }) {
+export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }: { initialPlan: PlanId; initialRef: string; referrerName: string | null; menuReader: boolean }) {
   const [state, action, pending] = useActionState<CreateState, FormData>(createBusiness, {});
   const [step, setStep] = useState(0);
   const [plan, setPlan] = useState<PlanId>(initialPlan);
@@ -136,6 +137,12 @@ export function CreateForm({ initialPlan, initialRef, referrerName }: { initialP
 
         {/* Paso 2: productos */}
         <fieldset hidden={step !== 1}>
+          {menuReader && (
+            <MenuPhotoReader
+              read={readMenuPhoto}
+              onConfirm={(items) => setProducts((xs) => [...xs, ...items].slice(0, 200))}
+            />
+          )}
           <div className="two">
             <label>Producto<input maxLength={50} placeholder="Ej. Hamburguesa doble" value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
             <label>Precio<input inputMode="numeric" maxLength={9} placeholder="18000" value={p.price}
@@ -219,7 +226,7 @@ export function CreateForm({ initialPlan, initialRef, referrerName }: { initialP
           </div>
           <p className="small" style={{ margin: 0 }}>
             {plan === "vitrina"
-              ? `Después sigues gratis con Vitrina (hasta ${VITRINA.maxProducts} productos y ${VITRINA.maxPhotos} fotos visibles), o te quedas con Local desde tu panel.`
+              ? `Después sigues gratis con Vitrina (hasta ${VITRINA.maxProducts} productos y ${VITRINA.maxPhotos} fotos visibles, sin enlaces a tus redes), o te quedas con Local desde tu panel.`
               : "Tu plan se activa cuando confirmemos el pago. No pierdes nada de lo que subas."}
           </p>
           <label>PIN para entrar a tu panel (4 números; anótalo)

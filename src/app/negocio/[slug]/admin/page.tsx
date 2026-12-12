@@ -8,6 +8,9 @@ import { PinForm } from "./PinForm";
 import { MerchantPosts } from "./MerchantPosts";
 import { ProductEditor } from "./ProductEditor";
 import { Referrals } from "./Referrals";
+import { PhotoEditor } from "./PhotoEditor";
+import { MenuImport } from "./MenuImport";
+import { menuReaderEnabled } from "@/lib/menuReader";
 import { lock } from "./actions";
 import { effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
 import { colombiaDay } from "@/lib/format";
@@ -25,6 +28,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
     where: { slug },
     include: {
       products: { orderBy: [{ position: "asc" }, { createdAt: "asc" }] },
+      gallery: { orderBy: { position: "asc" }, select: { id: true, url: true } },
       posts: { orderBy: { createdAt: "desc" }, select: { id: true, slug: true, title: true, kind: true, eventDate: true, published: true } },
       pointEntries: { orderBy: { createdAt: "desc" }, take: 20, select: { id: true, points: true, note: true, createdAt: true } },
       _count: { select: { referrals: true } },
@@ -208,7 +212,12 @@ export default async function AdminPage({ params, searchParams }: Props) {
         msg={canje}
       />
 
+      <h3 id="fotos">Fotos de tu negocio</h3>
+      <PhotoEditor slug={b.slug} logoUrl={b.logoUrl} coverUrl={b.coverUrl} photos={b.gallery} maxVisible={limits.maxPhotos} />
+      {!limits.social && (b.instagram || b.tiktok || b.facebook) && unlock("Los enlaces a tu Instagram, TikTok y Facebook")}
+
       <h3>Editar menú</h3>
+      {menuReaderEnabled() && <MenuImport slug={b.slug} />}
       <ProductEditor
         slug={b.slug}
         maxVisible={limits.maxProducts}

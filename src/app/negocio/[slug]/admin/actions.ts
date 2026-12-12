@@ -11,6 +11,7 @@ import { redirect } from "next/navigation";
 import { limitsOf, MERCHANT_POST_KINDS, PAY_OPTIONS } from "@/lib/constants";
 import { activatePayment, boldKeys, canSimulatePayments, newOrderId } from "@/lib/payments";
 import { redeemPrize } from "@/lib/referrals";
+import { allowMenuRead, readMenu, type MenuItem, type ReadResult } from "@/lib/menuReader";
 
 export type PinState = { error?: string };
 
@@ -186,4 +187,92 @@ export async function redeem(slug: string, prizeId: string) {
   const r = await redeemPrize(businessId, prizeId);
   refresh(slug);
   redirect(`/negocio/${slug}/admin?canje=${r.ok ? "ok" : r.error}#puntos`);
+}
+
+// ---- Fotos: logo, portada y galería ----
+
+/** Tope práctico de fotos guardadas en la galería (los planes pagos las muestran todas). */
+const MAX_GALLERY = 40;
+export type PhotoResult = { error?: string };
+const photoError = (e: unknown) => ({ error: e instanceof Error && e.message !== "No autorizado" ? e.message : "No se pudo guardar la foto." });
+
+/** Cambia el logo o la portada. El archivo llega en el campo "file". */
+export async function setBrandImage(slug: string, kind: "logo" | "cover", fd: FormData): Promise<PhotoResult> {
+  try {
+    const id = await ownBusiness(slug);
+    if (kind !== "logo" && kind !== "cover") return { error: "Foto no válida." };
+    const url = await saveImage(fd.get("file") as File | null);
+    if (!url) return { error: "Elige una foto." };
+    await prisma.business.update({ where: { id }, data: kind === "logo" ? { logoUrl: url } : { coverUrl: url } });
+  } catch (e) {
+    return photoError(e);
+  }
+  refresh(slug);
+  return {};
+}
+
+/** Agrega una foto a la galería (de a una, para no pasar el límite de tamaño de cada envío). */
+export async function addPhoto(slug: string, fd: FormData): Promise<PhotoResult> {
+  try {
+    const id = await ownBusiness(slug);
+    const b = await prisma.business.findUnique({
+      where: { id },
+      select: { plan: true, trialEndsAt: true, planUntil: true, _count: { select: { gallery: true } } },
+    });
+    if (!b) return { error: "No encontré tu negocio." };
+    const max = Math.min(limitsOf(b).maxPhotos ?? MAX_GALLERY, MAX_GALLERY);
+    if (b._count.gallery >= max)
+      return { error: max < MAX_GALLERY ? `Tu plan permite ${max} fotos. Quita una o pasa al plan Local para subir todas las que quieras.` : `Llegaste a ${max} fotos. Quita alguna para subir otra.` };
+    const url = await saveImage(fd.get("file") as File | null);
+    if (!url) return { error: "Elige una foto." };
+    const last = await prisma.galleryImage.findFirst({ where: { businessId: id }, orderBy: { position: "desc" }, select: { position: true } });
+    await prisma.galleryImage.create({ data: { businessId: id, url, position: (last?.position ?? -1) + 1 } });
+  } catch (e) {
+    return photoError(e);
+  }
+  refresh(slug);
+  return {};
+}
+
+export async function removePhoto(slug: string, photoId: string) {
+  const businessId = await ownBusiness(slug);
+  await prisma.galleryImage.deleteMany({ where: { id: photoId, businessId } });
+  refresh(slug);
+}
+
+// ---- Foto del menú → productos ----
+
+export async function readMenuPhoto(slug: string, fd: FormData): Promise<ReadResult> {
+  let id: string;
+  try {
+    id = await ownBusiness(slug);
+  } catch {
+    return { error: "Tu sesión se cerró. Vuelve a entrar con tu PIN." };
+  }
+  if (!allowMenuRead(`biz:${id}`)) return { error: "Ya leíste varias fotos esta hora. Intenta más tarde." };
+  return readMenu(fd.get("file") as File | null);
+}
+
+/** Agrega de una vez los productos leídos (y revisados por el dueño). */
+export async function addProducts(slug: string, items: MenuItem[]): Promise<{ added: number; error?: string }> {
+  const businessId = await ownBusiness(slug);
+  const b = await prisma.business.findUnique({ where: { id: businessId }, select: { plan: true, trialEndsAt: true, planUntil: true, _count: { select: { products: true } } } });
+  if (!b) return { added: 0, error: "No encontré tu negocio." };
+  const max = limitsOf(b).maxProducts;
+  const room = max === null ? 200 : Math.max(0, max - b._count.products);
+  const clean = (Array.isArray(items) ? items : [])
+    .filter((p) => p && typeof p.name === "string" && p.name.trim() && Number.isInteger(p.price) && p.price > 0)
+    .slice(0, room)
+    .map((p) => ({
+      name: p.name.trim().slice(0, 50),
+      price: Math.min(p.price, 100_000_000),
+      section: (typeof p.section === "string" && p.section.trim() ? p.section.trim() : "Menú").slice(0, 30),
+      description: (typeof p.description === "string" ? p.description.trim() : "").slice(0, 80),
+    }));
+  if (!clean.length) return { added: 0, error: room === 0 ? `Tu plan permite ${max} productos. Pasa al plan Local para agregar más.` : "No hay productos para agregar." };
+  const last = await prisma.product.findFirst({ where: { businessId }, orderBy: { position: "desc" }, select: { position: true } });
+  const start = (last?.position ?? -1) + 1;
+  await prisma.product.createMany({ data: clean.map((p, i) => ({ ...p, businessId, position: start + i })) });
+  refresh(slug);
+  return { added: clean.length, error: clean.length < items.length ? `Se agregaron ${clean.length}: tu plan no permite más.` : undefined };
 }

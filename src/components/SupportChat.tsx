@@ -16,7 +16,8 @@ const pic = (name: string, alt: string): Img => ({ src: `/img/ayuda/${name}.webp
  * Lo que sabe el chatbot. "k" son palabras clave (sin tildes): gana la respuesta con más coincidencias.
  * "quick" = aparece como botón de pregunta rápida.
  */
-const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["link"]; img?: Img[] }[] = [
+/** menu: solo si la lectura de fotos del menú está activada en el servidor. */
+const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["link"]; img?: Img[]; menu?: boolean }[] = [
   {
     q: "¿Cómo creo mi página?", quick: true,
     k: ["crear", "creo", "registr", "empezar", "inscrib", "abrir", "montar", "publicar", "nueva pagina", "unirme"],
@@ -58,7 +59,7 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
   {
     q: "¿Qué incluye cada plan?", quick: true,
     k: ["plan", "planes", "vitrina", "local", "destacado", "incluye", "diferencia", "cuesta", "costo", "valor", "precio del plan", "cuanto"],
-    a: `Vitrina es gratis (hasta 10 productos). Local y Destacado traen menú completo, carrito de pedidos, estadísticas y QR. Puedes probar Local ${TRIAL_DAYS} días gratis.`,
+    a: `Vitrina es gratis: botones de WhatsApp, llamada y mapa, y hasta 10 productos. Local y Destacado traen menú completo, carrito de pedidos, estadísticas, QR y enlaces a tu Instagram, TikTok y Facebook. Puedes probar Local ${TRIAL_DAYS} días gratis.`,
     link: { href: "/comerciantes#planes", label: "Ver planes" },
   },
   {
@@ -74,7 +75,13 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
   {
     q: "¿Cómo subo mi logo y fotos?",
     k: ["foto", "fotos", "logo", "imagen", "portada", "galeria", "subir"],
-    a: "Las fotos se suben al crear tu página. Para cambiar el logo, la portada o la galería después, escríbenos por WhatsApp y te ayudamos.",
+    a: "En tu panel (con tu PIN), en «Fotos de tu negocio», cambias el logo y la portada, y agregas o quitas fotos de la galería. Las fotos del celular se achican solas para que suban rápido. Vitrina muestra 3 fotos; Local y Destacado, hasta 40.",
+    img: [pic("fotos", "En tu panel, «Fotos de tu negocio»")],
+  },
+  {
+    q: "¿Puedo subir una foto de mi menú?", quick: true, menu: true,
+    k: ["foto del menu", "foto de la carta", "foto de mi menu", "menu en papel", "carta en papel", "pasar el menu", "subir el menu", "escanear", "muchos productos"],
+    a: "Sí. Al crear tu página (paso 2) o en tu panel, en «Editar menú», toca «Tómale una foto» a tu carta. Sacamos los productos con nombre y precio, y tú los revisas antes de guardarlos.",
   },
   {
     q: "¿Para qué sirve el código QR?",
@@ -110,11 +117,12 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
 const GREETING = ["hola", "buenas", "buenos dias", "buen dia", "saludos", "que tal", "gracias"];
 
 /** Busca la mejor respuesta para lo que escribió el comerciante. */
-export function answer(text: string) {
+export function answer(text: string, menuReader = false) {
   const t = ` ${normalize(text)} `;
   let best: (typeof FAQ)[number] | null = null;
   let score = 0;
   for (const f of FAQ) {
+    if (f.menu && !menuReader) continue;
     const s = f.k.reduce((n, k) => n + (t.includes(k) ? k.length : 0), 0);
     if (s > score) { score = s; best = f; }
   }
@@ -133,7 +141,7 @@ const HELLO: Msg = { from: "bot", text: "¡Hola! 👋 Soy el asistente de Plaza 
 /** Páginas donde aparece: las del comerciante (planes, crear y su panel). */
 const showOn = (p: string) => p.startsWith("/comerciantes") || p.startsWith("/crear") || /^\/negocio\/[^/]+\/admin/.test(p);
 
-export function SupportChat({ whatsapp }: { whatsapp: string }) {
+export function SupportChat({ whatsapp, menuReader = false }: { whatsapp: string; menuReader?: boolean }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([HELLO]);
@@ -168,7 +176,7 @@ export function SupportChat({ whatsapp }: { whatsapp: string }) {
     setText("");
     setMsgs((m) => [...m, { from: "me", text: t }]);
     setTyping(true);
-    const f = answer(t);
+    const f = answer(t, menuReader);
     const human: Msg["link"] = whatsapp ? { href: waLink(t), label: "Hablar con una persona por WhatsApp", external: true } : undefined;
     setTimeout(() => {
       setTyping(false);
@@ -229,7 +237,7 @@ export function SupportChat({ whatsapp }: { whatsapp: string }) {
               </div>
             )}
             <div className="sup-quick">
-              {FAQ.filter((f) => f.quick).map((f) => (
+              {FAQ.filter((f) => f.quick && (!f.menu || menuReader)).map((f) => (
                 <button key={f.q} type="button" onClick={() => ask(f)}>{f.q}</button>
               ))}
             </div>

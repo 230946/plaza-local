@@ -7,6 +7,8 @@ import { saveImage } from "@/lib/uploads";
 import { CATEGORIES, CATEGORY_COLORS, isPlanId, trialEnd, ZONES } from "@/lib/constants";
 import { cleanHandle, onlyDigits, slugify } from "@/lib/format";
 import { awardReferral, findReferrer } from "@/lib/referrals";
+import { headers } from "next/headers";
+import { allowMenuRead, readMenu, type ReadResult } from "@/lib/menuReader";
 
 export type CreateState = { error?: string };
 
@@ -111,4 +113,12 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
 
   await grantOwner(b.id);
   redirect(`/negocio/${b.slug}/admin?nuevo=1`);
+}
+
+/** Lee la foto del menú (paso 2 de crear la página). Límite por IP para cuidar el costo. */
+export async function readMenuPhoto(fd: FormData): Promise<ReadResult> {
+  const h = await headers();
+  const ip = h.get("x-real-ip") || (h.get("x-forwarded-for") ?? "").split(",").pop()?.trim() || "local";
+  if (!allowMenuRead(`ip:${ip}`)) return { error: "Ya leíste varias fotos. Intenta más tarde o agrega los productos a mano." };
+  return readMenu(fd.get("file") as File | null);
 }
