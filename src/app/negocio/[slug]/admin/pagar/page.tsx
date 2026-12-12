@@ -26,7 +26,7 @@ export default async function PagarPage({ params, searchParams }: Props) {
 
   const now = effectivePlan(b);
   const rank = (id: string) => PLANS.findIndex((p) => p.id === id);
-  // Vitrina o prueba: todas las opciones. Con plan pagado: renovar el mismo o subir de plan.
+  // Plan Gratis (id "vitrina") o prueba: todas las opciones. Con plan pagado: renovar el mismo o subir de plan.
   const paid = now !== "vitrina" && b.plan === now;
   const options = PAY_OPTIONS.filter((o) => (paid ? rank(o.plan) >= rank(now) : true));
   const daysLeft = trialDaysLeft(b);

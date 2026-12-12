@@ -115,7 +115,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
           )}
           {daysLeft > 0 && (
             <p className="small" style={{ margin: "4px 0 0" }}>
-              Te {daysLeft === 1 ? "queda 1 día" : `quedan ${daysLeft} días`} de plan Local gratis. Después sigues gratis con Vitrina,
+              Te {daysLeft === 1 ? "queda 1 día" : `quedan ${daysLeft} días`} de plan Local gratis. Después sigues con el plan Gratis,
               o te quedas con Local para no perder el carrito, las estadísticas y el QR.
             </p>
           )}

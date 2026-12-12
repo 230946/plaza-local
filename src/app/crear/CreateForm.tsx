@@ -162,7 +162,7 @@ export function CreateForm({ initialPlan, initialRef, referrerName }: { initialP
           </div>
           {plan === "vitrina" && products.length > (VITRINA.maxProducts ?? Infinity) && (
             <p className="small" style={{ margin: 0 }}>
-              Al terminar la prueba, Vitrina muestra los primeros {VITRINA.maxProducts}. Los demás quedan guardados y vuelven a verse con Local.
+              Al terminar la prueba, el plan Gratis muestra los primeros {VITRINA.maxProducts}. Los demás quedan guardados y vuelven a verse con Local.
             </p>
           )}
           <input type="hidden" name="products" value={JSON.stringify(products)} />
@@ -180,7 +180,7 @@ export function CreateForm({ initialPlan, initialRef, referrerName }: { initialP
               }} />
             </label>
           </div>
-          <label>Fotos de tu negocio (hasta 12{plan === "vitrina" ? `; al terminar la prueba, Vitrina muestra ${VITRINA.maxPhotos}` : ""})
+          <label>Fotos de tu negocio (hasta 12{plan === "vitrina" ? `; al terminar la prueba, el plan Gratis muestra ${VITRINA.maxPhotos}` : ""})
             <input type="file" name="gallery" accept="image/png,image/jpeg,image/webp" multiple />
           </label>
           <p className="small" style={{ margin: 0 }}>Si no subes portada, armamos una con tu nombre y el color de tu categoría.</p>
@@ -219,7 +219,7 @@ export function CreateForm({ initialPlan, initialRef, referrerName }: { initialP
           </div>
           <p className="small" style={{ margin: 0 }}>
             {plan === "vitrina"
-              ? `Después sigues gratis con Vitrina (hasta ${VITRINA.maxProducts} productos y ${VITRINA.maxPhotos} fotos visibles), o te quedas con Local desde tu panel.`
+              ? `Después sigues con el plan Gratis (hasta ${VITRINA.maxProducts} productos y ${VITRINA.maxPhotos} fotos visibles), o te quedas con Local desde tu panel.`
               : "Tu plan se activa cuando confirmemos el pago. No pierdes nada de lo que subas."}
           </p>
           <label>PIN para entrar a tu panel (4 números; anótalo)

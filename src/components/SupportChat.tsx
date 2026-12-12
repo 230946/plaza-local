@@ -46,8 +46,8 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
   },
   {
     q: "¿Qué incluye cada plan?", quick: true,
-    k: ["plan", "planes", "vitrina", "local", "destacado", "incluye", "diferencia", "cuesta", "costo", "valor", "precio del plan", "cuanto"],
-    a: `Vitrina es gratis (hasta 10 productos). Local y Destacado traen menú completo, carrito de pedidos, estadísticas y QR. Puedes probar Local ${TRIAL_DAYS} días gratis.`,
+    k: ["plan", "planes", "gratis", "vitrina", "local", "destacado", "incluye", "diferencia", "cuesta", "costo", "valor", "precio del plan", "cuanto"],
+    a: `El plan Gratis no cuesta nada (hasta 10 productos). Local y Destacado traen menú completo, carrito de pedidos, estadísticas y QR. Puedes probar Local ${TRIAL_DAYS} días gratis.`,
     link: { href: "/comerciantes#planes", label: "Ver planes" },
   },
   {
@@ -58,7 +58,7 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
   {
     q: "¿Cómo funciona la prueba gratis?",
     k: ["prueba", "gratis", "trial", "dias gratis", "vence", "termina", "se acaba"],
-    a: `Al crear tu página tienes ${TRIAL_DAYS} días del plan Local completo, sin tarjeta. Si no pagas al final, tu página sigue publicada en Vitrina gratis: no se borra nada.`,
+    a: `Al crear tu página tienes ${TRIAL_DAYS} días del plan Local completo, sin tarjeta. Si no pagas al final, tu página sigue publicada en el plan Gratis: no se borra nada.`,
   },
   {
     q: "¿Cómo subo mi logo y fotos?",
@@ -78,7 +78,7 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
   {
     q: "¿Cómo publico un evento o promoción?", quick: true,
     k: ["evento", "eventos", "promocion", "promo", "oferta", "publicar", "publico", "vida local", "vida en", "anunciar", "noticia", "fiesta", "musica"],
-    a: "En tu panel (con tu PIN) baja a «Vida en tu municipio» y toca «Publicar un evento o plan». Sale al instante en Vida local con enlace a tu página. Vitrina: 1 a la vez · Local: 5 · Destacado: 20.",
+    a: "En tu panel (con tu PIN) baja a «Vida en tu municipio» y toca «Publicar un evento o plan». Sale al instante en Vida local con enlace a tu página. Gratis: 1 a la vez · Local: 5 · Destacado: 20.",
   },
   {
     q: "¿Cómo aparezco primero?",
