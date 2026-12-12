@@ -35,7 +35,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
   const wa = waNumber(b.whatsapp);
   const qty = (id: string) => cart[id] ?? 0;
   const total = b.products.reduce((s, p) => s + p.price * qty(p.id), 0);
-  // Con secciones: un grupo por sección. Sin ellas (plan Vitrina): una sola lista sin título.
+  // Con secciones: un grupo por sección. Sin ellas (plan Gratis): una sola lista sin título.
   const groups = useMemo(
     () =>
       features.sections

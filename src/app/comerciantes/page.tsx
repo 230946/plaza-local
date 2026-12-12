@@ -20,7 +20,7 @@ const BENEFITS = [
 const FAQ = [
   ["¿Necesito saber de tecnología?", "No. Creas tu página desde el celular en unos minutos: nombre, WhatsApp, productos y listo. Si prefieres, te la montamos nosotros."],
   ["¿Cómo me pagan los clientes?", "Como siempre: el pedido te llega por WhatsApp y acuerdas el pago directo con el cliente (efectivo, Nequi, transferencia…)."],
-  ["¿Qué pasa al terminar la prueba gratis?", `Durante ${TRIAL_DAYS} días tienes el plan Local completo. Si no pagas, tu página sigue publicada en el plan Vitrina gratis; no se borra nada.`],
+  ["¿Qué pasa al terminar la prueba gratis?", `Durante ${TRIAL_DAYS} días tienes el plan Local completo. Si no pagas, tu página sigue publicada en el plan Gratis; no se borra nada.`],
   ["¿Puedo cambiar mis precios y productos?", "Sí, cuando quieras, desde tu panel con tu PIN. Los cambios se ven al instante."],
 ] as const;
 
