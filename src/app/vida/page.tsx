@@ -7,6 +7,7 @@ import { kindIcon, postCardSelect, visiblePost } from "@/lib/posts";
 import { clientZone } from "@/lib/zone";
 import { PostCard } from "@/components/PostCard";
 import { ZonePicker } from "@/components/ZoneSelect";
+import { ChipRow } from "@/components/ChipRow";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -54,12 +55,12 @@ export default async function Vida({ searchParams }: { searchParams: Promise<{ z
             Vida en <span className="grad">{place}</span>
           </h1>
           <p className="lead">Noticias, eventos y planes para disfrutar tu municipio. Y cuando te dé hambre, los negocios están a un toque.</p>
-          <nav className="cats vida-kinds" aria-label="Tipo de publicación">
+          <ChipRow className="cats vida-kinds" label="Tipo de publicación">
             <Link href={href()} aria-current={!tipo}>Todo</Link>
             {POST_KINDS.map((k) => (
               <Link key={k} href={href(k)} aria-current={tipo === k}>{kindIcon(k)} {k}</Link>
             ))}
-          </nav>
+          </ChipRow>
         </div>
       </section>
 

@@ -7,6 +7,7 @@ import { clientZone, isZone } from "@/lib/zone";
 import { PostCard } from "@/components/PostCard";
 import { isOpen } from "@/lib/format";
 import { BusinessCard, type CardData } from "@/components/BusinessCard";
+import { ChipRow } from "@/components/ChipRow";
 import { MyPlaza } from "@/components/MyPlaza";
 import { ZonePicker, ZoneSelect } from "@/components/ZoneSelect";
 
@@ -212,12 +213,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
             </div>
           </div>
           <div className="filters">
-            <div className="cats" aria-label="Categorías">
+            <ChipRow label="Categorías">
               <Link href={hrefWith(sp, { cat: undefined })} aria-current={!cat}>Todas</Link>
               {CATEGORIES.map((c) => (
                 <Link key={c} href={hrefWith(sp, { cat: c })} aria-current={cat === c}>{c}</Link>
               ))}
-            </div>
+            </ChipRow>
             <ZoneSelect value={zona ?? ""} zones={[...ZONES]} />
           </div>
           <div className="grid">
