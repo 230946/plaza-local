@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Cover } from "./Cover";
 import { FavButton } from "./FavButton";
 import { Icon, type IconName } from "./Icons";
+import { categoryLabel } from "@/lib/constants";
 
 export type CardData = {
   slug?: string;
@@ -46,7 +47,7 @@ export function BusinessCard({ b, compact }: { b: CardData; compact?: boolean })
         {b.slug && <FavButton slug={b.slug} name={name} />}
       </div>
       <div className="cb">
-        <span className="chip">{b.category.toUpperCase()}</span>
+        <span className="chip">{categoryLabel(b.category).toUpperCase()}</span>
         <h3>{b.slug ? <Link href={`/negocio/${b.slug}`}>{name}</Link> : name}</h3>
         <p>{b.slogan || "Tu frase corta aparece aquí"}</p>
         {(b.zone || b.delivery) && (

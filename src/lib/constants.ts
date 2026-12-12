@@ -28,7 +28,17 @@ export const CATEGORIES = [
   "Ropa",
   "Mascotas",
   "Tecnología",
+  "Otros sitios de interés",
 ] as const;
+
+/** Categoría que agrupa lo que no encaja en las demás (y negocios con una categoría que ya no existe). */
+export const OTHER_CATEGORY = "Otros sitios de interés";
+
+/** Categoría para mostrar y filtrar: si no está en la lista, cuenta como «Otros sitios de interés». */
+export const categoryOf = (c: string) => ((CATEGORIES as readonly string[]).includes(c) ? c : OTHER_CATEGORY);
+
+/** Nombre corto para etiquetas (tarjetas, perfil). */
+export const categoryLabel = (c: string) => (categoryOf(c) === OTHER_CATEGORY ? "Sitio de interés" : c);
 
 /** Emoji de cada categoría (botones de filtro del directorio). */
 export const CATEGORY_ICON: Record<string, string> = {
@@ -46,6 +56,7 @@ export const CATEGORY_ICON: Record<string, string> = {
   Ropa: "👕",
   Mascotas: "🐾",
   Tecnología: "📱",
+  "Otros sitios de interés": "📍",
 };
 
 export const CATEGORY_COLORS: Record<string, string> = {
@@ -63,6 +74,7 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Ropa: "#8e3ab8",
   Mascotas: "#6b4fd1",
   Tecnología: "#1d6fa5",
+  "Otros sitios de interés": "#5b6472",
 };
 
 export const SECTION_SUGGESTIONS = [

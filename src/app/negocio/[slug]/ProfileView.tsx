@@ -7,6 +7,7 @@ import { FavButton } from "@/components/FavButton";
 import { Icon } from "@/components/Icons";
 import { addRecent } from "@/lib/mine";
 import { cop, hh, isOpen, shortWebsite, waNumber } from "@/lib/format";
+import { categoryLabel } from "@/lib/constants";
 
 export type ProfileProduct = {
   id: string; name: string; price: number; section: string; description: string; available: boolean;
@@ -95,7 +96,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
       <div className="phead">
         <div className="plogo"><Logo b={b} /></div>
         <div style={{ flex: 1 }}>
-          <span className="chip">{b.category.toUpperCase()}</span>
+          <span className="chip">{categoryLabel(b.category).toUpperCase()}</span>
           <span className={`tag ${open ? "open" : "closed"}`} style={{ marginLeft: 8 }}>{open ? "● Abierto ahora" : "Cerrado ahora"}</span>
           <h1>{b.name}</h1>
           <p>{b.slogan}</p>

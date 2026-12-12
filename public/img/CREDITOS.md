@@ -10,6 +10,7 @@
 | cat-talleres.jpg | https://www.pexels.com/photo/3822843/ (Andrea Piacquadio) |
 | cat-supermercados.jpg | https://www.pexels.com/photo/4971949/ (Gustavo Fring) |
 | cat-peluquerias.jpg | https://www.pexels.com/photo/3993312/ (cottonbro studio) |
+| cat-otros.jpg | https://www.pexels.com/photo/19805836/ (Jack Arevalo) |
 | cat-barberias.jpg | https://www.pexels.com/photo/1836983/ (Th2city Santana) |
 | cat-panaderia.jpg | https://www.pexels.com/photo/1287278/ |
 | cat-ferreteria.jpg | https://www.pexels.com/photo/19756443/ (vijesh vijayan) |

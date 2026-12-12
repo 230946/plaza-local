@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { CATEGORIES, CATEGORY_ICON, limitsOf, TRIAL_DAYS, ZONES } from "@/lib/constants";
+import { CATEGORIES, CATEGORY_ICON, categoryLabel, categoryOf, limitsOf, OTHER_CATEGORY, TRIAL_DAYS, ZONES } from "@/lib/constants";
 import { postCardSelect, visiblePost } from "@/lib/posts";
 import { clientZone, isZone } from "@/lib/zone";
 import { PostCard } from "@/components/PostCard";
@@ -32,6 +32,7 @@ const CAT_IMG: Record<string, string> = {
   Ropa: "/img/cat-ropa.jpg",
   Mascotas: "/img/cat-mascotas.jpg",
   Tecnología: "/img/cat-tecnologia.jpg",
+  "Otros sitios de interés": "/img/cat-otros.jpg",
 };
 
 /** Guion opcional para nombres largos: en celulares pequeños parten como «Super-mercados». */
@@ -71,7 +72,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
 
   const where: Prisma.BusinessWhereInput = {
     active: true,
-    ...(cat ? { category: cat } : {}),
+    // «Otros sitios de interés» también recoge los negocios cuya categoría ya no está en la lista
+    ...(cat === OTHER_CATEGORY ? { AND: [{ OR: [{ category: cat }, { category: { notIn: [...CATEGORIES] } }] }] } : cat ? { category: cat } : {}),
     ...(zona ? { zone: zona } : {}),
     ...(q
       ? {
@@ -116,7 +118,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   const seasonDate = process.env.NODE_ENV !== "production" && sp.fecha ? new Date(`${sp.fecha}T17:00:00Z`) : now;
   const season = !filtering ? seasonOn(seasonDate) : null;
   const seasonal = featured.length ? featured : all.filter((b) => b.featured); // si en su municipio no hay, los de la región
-  const perCat = Object.fromEntries(CATEGORIES.map((c) => [c, near.filter((b) => b.category === c).length]));
+  const perCat = Object.fromEntries(CATEGORIES.map((c) => [c, near.filter((b) => categoryOf(b.category) === c).length]));
 
   return (
     <main>
@@ -180,10 +182,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={b.coverUrl} alt="" loading="lazy" />
                   ) : (
-                    <span className="season-ph" aria-hidden="true">{CATEGORY_ICON[b.category] ?? "⭐"}</span>
+                    <span className="season-ph" aria-hidden="true">{CATEGORY_ICON[categoryOf(b.category)] ?? "⭐"}</span>
                   )}
                   <span className="season-txt">
-                    <small>★ Destacado · {b.category}{b.zone ? ` · ${b.zone}` : ""}</small>
+                    <small>★ Destacado · {categoryLabel(b.category)}{b.zone ? ` · ${b.zone}` : ""}</small>
                     <b>{b.name}</b>
                     {b.slogan && <em>{b.slogan}</em>}
                   </span>
