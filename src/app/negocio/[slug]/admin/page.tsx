@@ -13,6 +13,7 @@ import { MenuImport } from "./MenuImport";
 import { menuReaderEnabled } from "@/lib/menuReader";
 import { keepFreePlan, lock, setAddress, setCategory, setSchedule, setWebsite } from "./actions";
 import { ScheduleFields } from "@/components/ScheduleFields";
+import { HelpLink, HelpNudge } from "@/components/HelpLinks";
 import { shiftsOf } from "@/lib/schedule";
 import { CATEGORIES, effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
 import { colombiaDay } from "@/lib/format";
@@ -105,6 +106,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
     <main className="tb">
       {header(true)}
       {nuevo && <div className="ok-box">¡Tu página está publicada! Desde aquí puedes editar tu menú y ver tu plan.</div>}
+      {nuevo && <HelpNudge id="panel-nuevo" text="¡Bienvenido a tu panel! Pregúntame cómo descargar tu afiche con QR o marcar un producto agotado." />}
       {pagado && paid && (
         <div className="ok-box">
           ¡Pago recibido! Tu plan <b>{planName(now)}</b> está activo{b.planUntil ? ` hasta el ${fecha(b.planUntil)}` : ""}.
@@ -255,6 +257,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
       <h3 id="direccion" style={{ scrollMarginTop: 90 }}>Barrio y dirección</h3>
       {dir === "ok" && <div className="ok-box">Listo: guardamos tu dirección.</div>}
       {dir === "falta" && <p className="err" role="alert">Escribe el barrio y la dirección (o una referencia para llegar).</p>}
+      {dir === "falta" && <HelpLink faq="dir" />}
       {!b.barrio && dir !== "falta" && <p className="small" style={{ margin: "0 0 8px" }}>Agrega tu barrio para que los clientes cercanos te encuentren.</p>}
       <form className="box f addrform" action={setAddress.bind(null, b.slug)}>
         <label>Barrio<input name="barrio" maxLength={40} placeholder="Ej. Centro" defaultValue={b.barrio} /></label>
@@ -266,6 +269,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
       <h3 id="horario" style={{ scrollMarginTop: 90 }}>Horario y domicilios</h3>
       {hor === "ok" && <div className="ok-box">Listo: guardamos tu horario y domicilios.</div>}
       {hor && hor !== "ok" && <p className="err" role="alert">{hor.slice(0, 120)}</p>}
+      {hor && hor !== "ok" && <HelpLink faq="turnos" />}
       <form className="box f" action={setSchedule.bind(null, b.slug)} key={`${b.schedule}-${b.openDays}-${b.openHour}-${b.closeHour}-${b.delivery}`}>
         <ScheduleFields initial={shiftsOf(b)} />
         <label className="chk"><input type="checkbox" name="delivery" defaultChecked={b.delivery} /> Hago domicilios</label>

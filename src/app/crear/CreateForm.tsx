@@ -7,6 +7,8 @@ import { cleanHandle, cop, onlyDigits } from "@/lib/format";
 import { createBusiness, readMenuPhoto, type CreateState } from "./actions";
 import { MenuPhotoReader } from "@/components/MenuPhotoReader";
 import { ScheduleFields } from "@/components/ScheduleFields";
+import { HelpLink } from "@/components/HelpLinks";
+import { help, type HelpContext } from "@/lib/help";
 
 type DraftProduct = { name: string; price: number; section: string; description: string };
 
@@ -14,6 +16,16 @@ const MAX = 3 * 1024 * 1024;
 const okImage = (f?: File | null) => !!f && /^image\/(png|jpeg|webp)$/.test(f.type) && f.size <= MAX;
 
 const VITRINA = PLAN_LIMITS.vitrina;
+
+/** Pregunta del chat de ayuda que explica cada error del formulario. */
+function errFaq(err: string, step: number): string | undefined {
+  if (/barrio|dirección/i.test(err)) return "dir";
+  if (/whatsapp/i.test(err)) return "wa";
+  if (/precio|producto/i.test(err)) return "precio";
+  if (/pin/i.test(err)) return "pin";
+  if (/horario|día/i.test(err)) return "turnos";
+  return step === 3 ? "conviene" : undefined;
+}
 
 /** Pasos cortos para que el comerciante arme su página solo, desde el celular. */
 const STEPS = [
@@ -38,6 +50,15 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
   useEffect(() => () => { if (coverPreview) URL.revokeObjectURL(coverPreview); }, [coverPreview]);
 
   // Al cambiar de paso: subir al inicio del formulario y llevar el foco al título del paso
+  // El chat de ayuda muestra las dudas de este paso
+  useEffect(() => { help.context(`crear-${step}` as HelpContext); }, [step]);
+
+  // Si sale un error, ofrecer ayuda (la burbuja sale una vez por paso)
+  const err = localErr || state.error || "";
+  useEffect(() => {
+    if (err) help.nudge("¿Te trabaste? Toca aquí y te ayudo con este paso.", `err-${step}`, errFaq(err, step));
+  }, [err, step]);
+
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     headRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -242,7 +263,8 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
           </label>
         </fieldset>
 
-        <p className="err" role="alert">{localErr || state.error}</p>
+        <p className="err" role="alert">{err}</p>
+        {err && <HelpLink faq={errFaq(err, step)} />}
         <div className="step-nav">
           {step > 0 && <button className="btn ghost" type="button" onClick={back}>← Atrás</button>}
           {step === 2 && <button className="btn ghost" type="button" onClick={() => { setLocalErr(""); setStep(3); }}>Saltar</button>}
