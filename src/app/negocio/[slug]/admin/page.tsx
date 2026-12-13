@@ -11,21 +11,21 @@ import { Referrals } from "./Referrals";
 import { PhotoEditor } from "./PhotoEditor";
 import { MenuImport } from "./MenuImport";
 import { menuReaderEnabled } from "@/lib/menuReader";
-import { keepFreePlan, lock, setAddress, setSchedule, setWebsite } from "./actions";
+import { keepFreePlan, lock, setAddress, setCategory, setSchedule, setWebsite } from "./actions";
 import { ScheduleFields } from "@/components/ScheduleFields";
 import { shiftsOf } from "@/lib/schedule";
-import { effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
+import { CATEGORIES, effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
 import { colombiaDay } from "@/lib/format";
 import { ensureReferralCode } from "@/lib/referrals";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel del dueño", robots: { index: false } };
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string; web?: string; dir?: string; hor?: string; gratis?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string; web?: string; dir?: string; hor?: string; gratis?: string; cat?: string }> };
 
 export default async function AdminPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { nuevo, pagado, vida, canje, web, dir, hor, gratis } = await searchParams;
+  const { nuevo, pagado, vida, canje, web, dir, hor, gratis, cat } = await searchParams;
   const b = await prisma.business.findUnique({
     where: { slug },
     include: {
@@ -237,6 +237,20 @@ export default async function AdminPage({ params, searchParams }: Props) {
       <h3 id="fotos">Fotos de tu negocio</h3>
       <PhotoEditor slug={b.slug} logoUrl={b.logoUrl} coverUrl={b.coverUrl} photos={b.gallery} maxVisible={limits.maxPhotos} />
       {!limits.social && (b.instagram || b.tiktok || b.facebook) && unlock("Los enlaces a tu Instagram, TikTok y Facebook")}
+
+      <h3 id="categoria" style={{ scrollMarginTop: 90 }}>Categoría</h3>
+      {cat === "ok" && <div className="ok-box">Listo: tu negocio ahora sale en {b.category}.</div>}
+      {cat === "mala" && <p className="err" role="alert">Elige una categoría de la lista.</p>}
+      <form className="box f webform" action={setCategory.bind(null, b.slug)} key={b.category}>
+        <label>¿En qué categoría sale tu negocio?
+          <select name="category" defaultValue={CATEGORIES.includes(b.category as never) ? b.category : ""}>
+            {!CATEGORIES.includes(b.category as never) && <option value="" disabled>Elige una categoría</option>}
+            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </label>
+        <button className="btn" type="submit">Guardar</button>
+        <p className="small" style={{ margin: 0 }}>Es donde te encuentran los clientes en la página principal. Si no encaja ninguna, elige «Otros sitios de interés».</p>
+      </form>
 
       <h3 id="direccion" style={{ scrollMarginTop: 90 }}>Barrio y dirección</h3>
       {dir === "ok" && <div className="ok-box">Listo: guardamos tu dirección.</div>}

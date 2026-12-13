@@ -9,7 +9,7 @@ import { readScheduleForm } from "@/lib/schedule";
 import { fromLocalInput } from "@/lib/posts";
 import { saveImage } from "@/lib/uploads";
 import { redirect } from "next/navigation";
-import { limitsOf, MERCHANT_POST_KINDS, PAY_OPTIONS } from "@/lib/constants";
+import { CATEGORIES, CATEGORY_COLORS, limitsOf, MERCHANT_POST_KINDS, PAY_OPTIONS } from "@/lib/constants";
 import { activatePayment, boldKeys, canSimulatePayments, newOrderId } from "@/lib/payments";
 import { redeemPrize } from "@/lib/referrals";
 import { allowMenuRead, readMenu, type MenuItem, type ReadResult } from "@/lib/menuReader";
@@ -284,6 +284,24 @@ export async function addProducts(slug: string, items: MenuItem[]): Promise<{ ad
   await prisma.product.createMany({ data: clean.map((p, i) => ({ ...p, businessId, position: start + i })) });
   refresh(slug);
   return { added: clean.length, error: clean.length < items.length ? `Se agregaron ${clean.length}: tu plan no permite más.` : undefined };
+}
+
+// ---- Categoría (todos los planes) ----
+
+export async function setCategory(slug: string, fd: FormData) {
+  const id = await ownBusiness(slug);
+  const category = String(fd.get("category") ?? "");
+  if (!CATEGORIES.includes(category as never)) redirect(`/negocio/${slug}/admin?cat=mala#categoria`);
+  const b = await prisma.business.findUniqueOrThrow({ where: { id }, select: { category: true, color: true } });
+  // El color va con la categoría (portada sin foto, tarjeta). Si el negocio no lo cambió, se cambia con ella.
+  const keepColor = b.color !== (CATEGORY_COLORS[b.category] ?? "#0b3d5c");
+  await prisma.business.update({
+    where: { id },
+    data: { category, ...(keepColor ? {} : { color: CATEGORY_COLORS[category] ?? "#0b3d5c" }) },
+  });
+  refresh(slug);
+  revalidatePath("/");
+  redirect(`/negocio/${slug}/admin?cat=ok#categoria`);
 }
 
 // ---- Barrio y dirección (todos los planes) ----
