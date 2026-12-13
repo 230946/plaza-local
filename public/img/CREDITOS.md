@@ -20,3 +20,5 @@
 | cat-tecnologia.jpg | https://www.pexels.com/photo/11297769/ |
 | biz-pizza.jpg | https://www.pexels.com/photo/3343627/ (Arthur Brognoli) |
 | comerciante.jpg | https://www.pexels.com/photo/smiling-woman-in-clothing-store-with-smartphone-40091036/ |
+
+La letra Archivo del afiche con QR (`src/assets/fonts/`) es de Omnibus-Type, con licencia SIL Open Font License 1.1: https://fonts.google.com/specimen/Archivo

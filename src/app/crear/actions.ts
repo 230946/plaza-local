@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { grantOwner, hashPin, isValidPin } from "@/lib/auth";
 import { saveImage } from "@/lib/uploads";
 import { CATEGORIES, CATEGORY_COLORS, isPlanId, trialEnd, ZONES } from "@/lib/constants";
-import { cleanHandle, cleanWebsite, onlyDigits, slugify } from "@/lib/format";
+import { cleanDays, cleanHandle, cleanWebsite, onlyDigits, slugify } from "@/lib/format";
 import { awardReferral, findReferrer } from "@/lib/referrals";
 import { headers } from "next/headers";
 import { allowMenuRead, readMenu, type ReadResult } from "@/lib/menuReader";
@@ -31,6 +31,7 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
   const pin = onlyDigits(str(fd, "pin", 4));
   const openHour = Number(fd.get("openHour"));
   const closeHour = Number(fd.get("closeHour"));
+  const openDays = cleanDays(fd.getAll("days"));
   // Un plan pagado no se activa al crear: queda como solicitud hasta confirmar el pago.
   const chosen = fd.get("plan");
   const requestedPlan = isPlanId(chosen) && chosen !== "vitrina" ? chosen : null;
@@ -53,6 +54,8 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
 
   const missing = [
     !name && "el nombre",
+    !str(fd, "barrio", 40) && "el barrio",
+    !str(fd, "address", 60) && "la dirección",
     whatsapp.length < 7 && "un WhatsApp válido",
     !isValidPin(pin) && "un PIN de 4 números",
     !products.length && "al menos un producto",
@@ -62,8 +65,9 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
   if (website === null) return { error: "Revisa la dirección de tu página web (ejemplo: minegocio.com)." };
   if (!CATEGORIES.includes(category as never)) return { error: "Elige una categoría." };
   if (!ZONES.includes(zone as never)) return { error: "Elige tu municipio." };
-  if (!(openHour >= 0 && openHour < 24 && closeHour > openHour && closeHour <= 24))
-    return { error: "La hora de cierre debe ser después de la de apertura." };
+  if (!(Number.isInteger(openHour) && Number.isInteger(closeHour) && openHour >= 0 && openHour < 24 && closeHour >= 1 && closeHour <= 24 && closeHour % 24 !== openHour))
+    return { error: "Revisa el horario: la hora de abrir y la de cerrar no pueden ser la misma." };
+  if (!openDays) return { error: "Marca al menos un día en que atiendes." };
 
   // Código de quien lo recomendó (opcional). Un código propio (mismo WhatsApp) no da puntos.
   const refCode = str(fd, "ref", 20);
@@ -89,10 +93,11 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
   const b = await prisma.$transaction(async (tx) => {
     const created = await tx.business.create({
       data: {
-        slug, name, category, zone, whatsapp, openHour, closeHour,
+        slug, name, category, zone, whatsapp, openHour, closeHour, openDays,
         slogan: str(fd, "slogan", 60),
         about: str(fd, "about", 400),
         address: str(fd, "address", 60),
+        barrio: str(fd, "barrio", 40),
         instagram: cleanHandle(str(fd, "instagram", 30)),
         tiktok: cleanHandle(str(fd, "tiktok", 30)),
         facebook: cleanHandle(str(fd, "facebook", 50)),

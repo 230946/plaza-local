@@ -42,7 +42,7 @@ const CRAVINGS = ["🍕 Pizza", "🍦 Helado", "🍗 Pollo asado", "🥐 Pan", "
 
 const select = {
   slug: true, name: true, slogan: true, category: true, color: true, coverUrl: true, zone: true, delivery: true,
-  whatsapp: true, instagram: true, tiktok: true, facebook: true, openHour: true, closeHour: true,
+  whatsapp: true, instagram: true, tiktok: true, facebook: true, openHour: true, closeHour: true, openDays: true,
   plan: true, planUntil: true, trialEndsAt: true, createdAt: true,
 } satisfies Prisma.BusinessSelect;
 
@@ -51,7 +51,7 @@ type Row = Prisma.BusinessGetPayload<{ select: typeof select }>;
 function toCard(b: Row, now: Date): CardData {
   const l = limitsOf(b, now);
   const social = l.social ? {} : { instagram: "", tiktok: "", facebook: "" }; // redes desde el plan Plus
-  return { ...b, ...social, open: isOpen(b.openHour, b.closeHour, now), featured: l.featured };
+  return { ...b, ...social, open: isOpen(b.openHour, b.closeHour, b.openDays, now), featured: l.featured };
 }
 
 function hrefWith(current: Search, patch: Partial<Search>) {
@@ -81,6 +81,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
             { name: { contains: q, mode: "insensitive" } },
             { slogan: { contains: q, mode: "insensitive" } },
             { category: { contains: q, mode: "insensitive" } },
+            { barrio: { contains: q, mode: "insensitive" } },
             { products: { some: { name: { contains: q, mode: "insensitive" } } } },
           ],
         }

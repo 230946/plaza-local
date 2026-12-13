@@ -11,7 +11,8 @@ import { Referrals } from "./Referrals";
 import { PhotoEditor } from "./PhotoEditor";
 import { MenuImport } from "./MenuImport";
 import { menuReaderEnabled } from "@/lib/menuReader";
-import { lock, setWebsite } from "./actions";
+import { keepFreePlan, lock, setAddress, setSchedule, setWebsite } from "./actions";
+import { ScheduleFields } from "@/components/ScheduleFields";
 import { effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
 import { colombiaDay } from "@/lib/format";
 import { ensureReferralCode } from "@/lib/referrals";
@@ -19,11 +20,11 @@ import { ensureReferralCode } from "@/lib/referrals";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel del dueño", robots: { index: false } };
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string; web?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string; web?: string; dir?: string; hor?: string; gratis?: string }> };
 
 export default async function AdminPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { nuevo, pagado, vida, canje, web } = await searchParams;
+  const { nuevo, pagado, vida, canje, web, dir, hor, gratis } = await searchParams;
   const b = await prisma.business.findUnique({
     where: { slug },
     include: {
@@ -109,6 +110,13 @@ export default async function AdminPage({ params, searchParams }: Props) {
         </div>
       )}
 
+      {gratis && (
+        <div className="ok-box">
+          Listo: sigues con el plan Gratis y no tienes que pagar nada.
+          {daysLeft > 0 ? ` Mientras tanto disfruta tu prueba de Plus (${daysLeft === 1 ? "1 día" : `${daysLeft} días`}).` : ""}
+        </div>
+      )}
+
       <div className="box planbox">
         <div>
           <span className="small">Tu plan</span>
@@ -130,6 +138,11 @@ export default async function AdminPage({ params, searchParams }: Props) {
               o te quedas con Plus para no perder el carrito, las estadísticas y el QR.
             </p>
           )}
+          {!paid && b.requestedPlan && !gratis && (
+            <p className="small" style={{ margin: "4px 0 0" }}>
+              Elegiste el plan {planName(b.requestedPlan)}: se activa solo cuando lo pagues. ¿Te equivocaste? Puedes seguir con el plan Gratis.
+            </p>
+          )}
           {trialOver && (
             <p className="small" style={{ margin: "4px 0 0" }}>
               Tu prueba de Plus terminó. Tus productos y fotos siguen guardados: vuelven a verse todos al pasar a Plus.
@@ -145,6 +158,11 @@ export default async function AdminPage({ params, searchParams }: Props) {
               {daysLeft > 0 && p.id === "local" ? "Quedarme con Plus" : `Mejorar a ${p.name}`} · {p.price}
             </Link>
           ))}
+          {!paid && b.requestedPlan && (
+            <form action={keepFreePlan.bind(null, b.slug)}>
+              <button className="btn ghost" type="submit">Seguir con el plan Gratis</button>
+            </form>
+          )}
         </div>
       </div>
 
@@ -187,8 +205,11 @@ export default async function AdminPage({ params, searchParams }: Props) {
         <img src={qr} alt={`Código QR de ${url}`} />
         <div>
           <b style={{ overflowWrap: "anywhere" }}>{url}</b>
-          <p className="small">Imprímelo y pégalo en mesas, mostrador o domicilios: tus clientes escanean y ven tu menú.</p>
-          <a className="btn ghost" href={qr} download={`qr-${b.slug}.png`}>Descargar QR</a>
+          <p className="small">Imprime el afiche y pégalo en mesas, mostrador o domicilios: tus clientes escanean y ven tu menú.</p>
+          <div className="qr-acts">
+            <a className="btn" href={`/negocio/${b.slug}/admin/qr`} download={`afiche-qr-${b.slug}.png`}>Descargar afiche</a>
+            <a className="btn ghost" href={qr} download={`qr-${b.slug}.png`}>Solo el QR</a>
+          </div>
         </div>
       </div>
       ) : unlock("El código QR y el menú con secciones")}
@@ -215,6 +236,27 @@ export default async function AdminPage({ params, searchParams }: Props) {
       <h3 id="fotos">Fotos de tu negocio</h3>
       <PhotoEditor slug={b.slug} logoUrl={b.logoUrl} coverUrl={b.coverUrl} photos={b.gallery} maxVisible={limits.maxPhotos} />
       {!limits.social && (b.instagram || b.tiktok || b.facebook) && unlock("Los enlaces a tu Instagram, TikTok y Facebook")}
+
+      <h3 id="direccion" style={{ scrollMarginTop: 90 }}>Barrio y dirección</h3>
+      {dir === "ok" && <div className="ok-box">Listo: guardamos tu dirección.</div>}
+      {dir === "falta" && <p className="err" role="alert">Escribe el barrio y la dirección (o una referencia para llegar).</p>}
+      {!b.barrio && dir !== "falta" && <p className="small" style={{ margin: "0 0 8px" }}>Agrega tu barrio para que los clientes cercanos te encuentren.</p>}
+      <form className="box f addrform" action={setAddress.bind(null, b.slug)}>
+        <label>Barrio<input name="barrio" maxLength={40} placeholder="Ej. Centro" defaultValue={b.barrio} /></label>
+        <label>Dirección<input name="address" maxLength={60} placeholder="Ej. Cra 10 # 15-20" defaultValue={b.address} autoComplete="street-address" /></label>
+        <button className="btn" type="submit">Guardar</button>
+        <p className="small" style={{ margin: 0 }}>Sale en tu perfil y abre Google Maps. Si no tienes dirección exacta, escribe una referencia.</p>
+      </form>
+
+      <h3 id="horario" style={{ scrollMarginTop: 90 }}>Horario y domicilios</h3>
+      {hor === "ok" && <div className="ok-box">Listo: guardamos tu horario y domicilios.</div>}
+      {hor === "dias" && <p className="err" role="alert">Marca al menos un día en que atiendes.</p>}
+      {hor === "horas" && <p className="err" role="alert">La hora de abrir y la de cerrar no pueden ser la misma.</p>}
+      <form className="box f" action={setSchedule.bind(null, b.slug)} key={`${b.openDays}-${b.openHour}-${b.closeHour}-${b.delivery}`}>
+        <ScheduleFields days={b.openDays} open={b.openHour} close={b.closeHour} />
+        <label className="chk"><input type="checkbox" name="delivery" defaultChecked={b.delivery} /> Hago domicilios</label>
+        <button className="btn" type="submit">Guardar</button>
+      </form>
 
       <h3 id="web" style={{ scrollMarginTop: 90 }}>Tu página web</h3>
       {web === "ok" && <div className="ok-box">Listo: guardamos tu página web.</div>}

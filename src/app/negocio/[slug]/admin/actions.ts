@@ -4,7 +4,7 @@ import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { checkPin, grantOwner, isOwner, revokeOwner } from "@/lib/auth";
-import { cleanWebsite, onlyDigits, slugify } from "@/lib/format";
+import { cleanDays, cleanWebsite, onlyDigits, slugify } from "@/lib/format";
 import { fromLocalInput } from "@/lib/posts";
 import { saveImage } from "@/lib/uploads";
 import { redirect } from "next/navigation";
@@ -90,6 +90,14 @@ export async function payPlan(slug: string, optionId: string) {
   ]);
   refresh(slug);
   redirect(`/negocio/${slug}/admin/pagar/checkout?orden=${orderId}`);
+}
+
+/** El dueño eligió un plan pagado por error: borra la solicitud y sigue con el plan Gratis (la prueba no se toca). */
+export async function keepFreePlan(slug: string) {
+  const id = await ownBusiness(slug);
+  await prisma.business.update({ where: { id }, data: { requestedPlan: null, requestedPeriod: null } });
+  refresh(slug);
+  redirect(`/negocio/${slug}/admin?gratis=1`);
 }
 
 /** Solo en desarrollo y sin llaves de Bold: hace de cuenta que Bold aprobó el pago (usa la misma activación que el real). */
@@ -275,6 +283,33 @@ export async function addProducts(slug: string, items: MenuItem[]): Promise<{ ad
   await prisma.product.createMany({ data: clean.map((p, i) => ({ ...p, businessId, position: start + i })) });
   refresh(slug);
   return { added: clean.length, error: clean.length < items.length ? `Se agregaron ${clean.length}: tu plan no permite más.` : undefined };
+}
+
+// ---- Barrio y dirección (todos los planes) ----
+
+export async function setAddress(slug: string, fd: FormData) {
+  const id = await ownBusiness(slug);
+  const barrio = String(fd.get("barrio") ?? "").trim().slice(0, 40);
+  const address = String(fd.get("address") ?? "").trim().slice(0, 60);
+  if (!barrio || !address) redirect(`/negocio/${slug}/admin?dir=falta#direccion`);
+  await prisma.business.update({ where: { id }, data: { barrio, address } });
+  refresh(slug);
+  redirect(`/negocio/${slug}/admin?dir=ok#direccion`);
+}
+
+// ---- Días, horario y domicilios (todos los planes) ----
+
+export async function setSchedule(slug: string, fd: FormData) {
+  const id = await ownBusiness(slug);
+  const openHour = Number(fd.get("openHour"));
+  const closeHour = Number(fd.get("closeHour"));
+  const openDays = cleanDays(fd.getAll("days"));
+  const okHours = Number.isInteger(openHour) && Number.isInteger(closeHour) && openHour >= 0 && openHour < 24 && closeHour >= 1 && closeHour <= 24 && closeHour % 24 !== openHour;
+  if (!okHours) redirect(`/negocio/${slug}/admin?hor=horas#horario`);
+  if (!openDays) redirect(`/negocio/${slug}/admin?hor=dias#horario`);
+  await prisma.business.update({ where: { id }, data: { openHour, closeHour, openDays, delivery: fd.get("delivery") === "on" } });
+  refresh(slug);
+  redirect(`/negocio/${slug}/admin?hor=ok#horario`);
 }
 
 // ---- Página web del negocio (se muestra desde el plan Plus) ----

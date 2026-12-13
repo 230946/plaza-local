@@ -27,10 +27,50 @@ export function colombiaDay(daysAgo = 0, date = new Date()) {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - daysAgo));
 }
 
-export function isOpen(openHour: number, closeHour: number, date = new Date()) {
+/** Días de la semana empezando en lunes. n es el número de getUTCDay (0 = domingo). */
+export const WEEK = [
+  { n: 1, short: "L", name: "lunes" }, { n: 2, short: "M", name: "martes" }, { n: 3, short: "M", name: "miércoles" },
+  { n: 4, short: "J", name: "jueves" }, { n: 5, short: "V", name: "viernes" }, { n: 6, short: "S", name: "sábado" },
+  { n: 0, short: "D", name: "domingo" },
+] as const;
+
+export const ALL_DAYS = "0123456";
+
+/** Día de la semana en Colombia (0 = domingo). */
+export const colombiaWeekday = (date = new Date()) => new Date(date.getTime() - 5 * 3600_000).getUTCDay();
+
+/** Días marcados en un formulario ("days" repetido) como texto ordenado, por ejemplo "12345". */
+export const cleanDays = (values: FormDataEntryValue[]) =>
+  [...new Set(values.map(String).filter((v) => /^[0-6]$/.test(v)))].sort().join("");
+
+/**
+ * ¿Está abierto ahora? closeHour va de 1 a 24; si no es mayor que openHour, cierra al día siguiente
+ * (un bar de 18:00 a 02:00 sigue abierto el sábado a la 1:00 si abrió el viernes).
+ */
+export function isOpen(openHour: number, closeHour: number, days: string = ALL_DAYS, date = new Date()) {
   const h = colombiaHour(date);
-  return h >= openHour && h < closeHour;
+  const today = colombiaWeekday(date);
+  const yesterday = (today + 6) % 7;
+  const on = (d: number) => days.includes(String(d));
+  if (closeHour > openHour) return on(today) && h >= openHour && h < closeHour;
+  return (on(today) && h >= openHour) || (on(yesterday) && h < closeHour);
 }
+
+/** "Todos los días", "Lunes a sábado", "Viernes a domingo" o "Lunes, miércoles y viernes". */
+export function daysLabel(days: string) {
+  const list = WEEK.filter((d) => days.includes(String(d.n)));
+  if (list.length === 7) return "Todos los días";
+  if (!list.length) return "Sin días de atención";
+  const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+  const idx = list.map((d) => WEEK.indexOf(d));
+  const together = idx.every((v, i) => i === 0 || v === idx[i - 1] + 1);
+  if (list.length >= 3 && together) return `${cap(list[0].name)} a ${list[list.length - 1].name}`;
+  const names = list.map((d) => d.name);
+  return cap(names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`);
+}
+
+/** Horario para mostrar: "11:00 a 22:00" (las 24 salen como 00:00). */
+export const hoursLabel = (openHour: number, closeHour: number) => `${hh(openHour % 24)} a ${hh(closeHour % 24)}`;
 
 export const onlyDigits = (s: string) => s.replace(/\D/g, "");
 

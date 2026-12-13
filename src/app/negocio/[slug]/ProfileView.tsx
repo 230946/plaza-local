@@ -6,7 +6,7 @@ import { Cover, Logo } from "@/components/Cover";
 import { FavButton } from "@/components/FavButton";
 import { Icon } from "@/components/Icons";
 import { addRecent } from "@/lib/mine";
-import { cop, hh, isOpen, shortWebsite, waNumber } from "@/lib/format";
+import { cop, daysLabel, hoursLabel, isOpen, shortWebsite, waNumber } from "@/lib/format";
 import { categoryLabel } from "@/lib/constants";
 
 export type ProfileProduct = {
@@ -15,8 +15,8 @@ export type ProfileProduct = {
 
 export type ProfileData = {
   slug: string; name: string; slogan: string; about: string; category: string; zone: string; color: string;
-  coverUrl: string | null; logoUrl: string | null; whatsapp: string; address: string; instagram: string;
-  tiktok: string; facebook: string; website: string; openHour: number; closeHour: number; delivery: boolean;
+  coverUrl: string | null; logoUrl: string | null; whatsapp: string; address: string; barrio: string; instagram: string;
+  tiktok: string; facebook: string; website: string; openHour: number; closeHour: number; openDays: string; delivery: boolean;
   products: ProfileProduct[]; gallery: string[];
 };
 
@@ -32,7 +32,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
   useEffect(() => addRecent(b.slug), [b.slug]);
   const [bump, setBump] = useState(0);
 
-  const open = isOpen(b.openHour, b.closeHour);
+  const open = isOpen(b.openHour, b.closeHour, b.openDays);
   const wa = waNumber(b.whatsapp);
   const qty = (id: string) => cart[id] ?? 0;
   const total = b.products.reduce((s, p) => s + p.price * qty(p.id), 0);
@@ -83,8 +83,11 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
     }
   }
 
+  // La dirección vieja a veces ya trae el municipio («Cra 10 # 16-24, Girardot»): no repetirlo
+  const zoneInAddress = b.address.toLowerCase().includes(b.zone.toLowerCase());
+  const place = [b.address, b.barrio && `Barrio ${b.barrio}`, !zoneInAddress && b.zone].filter(Boolean).join(" · ");
   const links = {
-    maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`,
+    maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.address, b.barrio, !zoneInAddress && b.zone, "Colombia"].filter(Boolean).join(", "))}`,
     ig: `https://instagram.com/${encodeURIComponent(b.instagram)}`,
     tt: `https://www.tiktok.com/@${encodeURIComponent(b.tiktok)}`,
     fb: `https://facebook.com/${encodeURIComponent(b.facebook)}`,
@@ -101,7 +104,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
           <h1>{b.name}</h1>
           <p>{b.slogan}</p>
           <p className="small">
-            📍 {b.zone} · {hh(b.openHour)} a {hh(b.closeHour)} ·{" "}
+            📍 {b.barrio ? `${b.barrio}, ${b.zone}` : b.zone} · {hoursLabel(b.openHour, b.closeHour)} ·{" "}
             {b.delivery ? "🛵 Domicilios" : "Recoger en tienda"}
           </p>
         </div>
@@ -111,7 +114,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
       <div className="acts">
         <a className="act" href={hello} target="_blank" rel="noopener noreferrer"><Icon name="wa" />WhatsApp</a>
         <a className="act" href={`tel:+${wa}`}><Icon name="tel" />Llamar</a>
-        {b.address && <a className="act" href={links.maps} target="_blank" rel="noopener noreferrer"><Icon name="map" />Google Maps</a>}
+        {(b.address || b.barrio) && <a className="act" href={links.maps} target="_blank" rel="noopener noreferrer"><Icon name="map" />Google Maps</a>}
         {b.instagram && <a className="act" href={links.ig} target="_blank" rel="noopener noreferrer"><Icon name="ig" />Instagram</a>}
         {b.tiktok && <a className="act" href={links.tt} target="_blank" rel="noopener noreferrer"><Icon name="tt" />TikTok</a>}
         {b.facebook && <a className="act" href={links.fb} target="_blank" rel="noopener noreferrer"><Icon name="fb" />Facebook</a>}
@@ -133,8 +136,8 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
           <div className="box clist" style={{ padding: 0 }}>
             <a href={hello} target="_blank" rel="noopener noreferrer"><Icon name="wa" />{b.whatsapp}</a>
             <div><Icon name="tel" />{b.whatsapp}</div>
-            {b.address && <div><Icon name="map" />{b.address}</div>}
-            <div><Icon name="clock" />Todos los días, {hh(b.openHour)} a {hh(b.closeHour)}</div>
+            {(b.address || b.barrio) && <div><Icon name="map" />{place}</div>}
+            <div><Icon name="clock" />{daysLabel(b.openDays)}, {hoursLabel(b.openHour, b.closeHour)}</div>
             {b.instagram && <a href={links.ig} target="_blank" rel="noopener noreferrer"><Icon name="ig" />@{b.instagram}</a>}
             {b.tiktok && <a href={links.tt} target="_blank" rel="noopener noreferrer"><Icon name="tt" />@{b.tiktok}</a>}
             {b.facebook && <a href={links.fb} target="_blank" rel="noopener noreferrer"><Icon name="fb" />{b.facebook}</a>}

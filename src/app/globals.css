@@ -219,6 +219,7 @@ fieldset[hidden] { display: none; }
 .arow label { display: flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; }
 .arow input[type=number] { min-height: 40px; border: 2px solid var(--line); border-radius: 10px; padding: 4px 8px; background: var(--bg); width: 100%; }
 .qrbox { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.qr-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .qrbox img { background: #fff; padding: 8px; border-radius: 10px; width: 166px; height: 166px; }
 @media (max-width: 600px) { .arow { grid-template-columns: minmax(0, 1fr) 100px; } .kp { grid-template-columns: 1fr 1fr; } }
 
@@ -648,4 +649,14 @@ fieldset[hidden] { display: none; }
 @media (max-width: 600px) { .mread-row { grid-template-columns: auto minmax(0, 1fr) 92px; gap: 8px; } }
 .webform { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
 .webform p { grid-column: 1 / -1; }
+.addrform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; align-items: end; gap: 10px; }
+.addrform p { grid-column: 1 / -1; }
+.f .days { border: 0; padding: 0; margin: 0; min-width: 0; }
+.f .dayrow { display: flex; gap: 6px; }
+.f .days legend { font-weight: 600; font-size: 14px; padding: 0; margin-bottom: 6px; }
+.f .days label { position: relative; flex: 1 1 0; max-width: 46px; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 50%; font-weight: 700; cursor: pointer; user-select: none; }
+.f .days label:has(input:checked) { border-color: var(--coral); background: var(--coral); color: #fff; }
+.f .days label:has(input:focus-visible) { outline: 3px solid var(--coral); outline-offset: 2px; }
+.f .days input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; }
+@media (max-width: 600px) { .addrform { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .webform { grid-template-columns: 1fr; } }

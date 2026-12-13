@@ -86,8 +86,8 @@ const FAQ: { q: string; a: string; k: string[]; quick?: boolean; link?: Msg["lin
   {
     q: "¿Para qué sirve el código QR?",
     k: ["qr", "codigo", "imprimir", "mesa", "afiche"],
-    a: "En tu panel (plan Plus o Premium) descargas un QR que abre tu página. Imprímelo y ponlo en el mostrador, las mesas o tus bolsas.",
-    img: [pic("qr", "En tu panel, el botón «Descargar QR»")],
+    a: "En tu panel (plan Plus o Premium), toca «Descargar afiche»: te damos un afiche listo para imprimir con tu nombre y un QR que abre tu página. Pégalo en el mostrador, las mesas o tus bolsas.",
+    img: [pic("qr", "En tu panel, el botón «Descargar afiche»")],
   },
   {
     q: "¿Cómo cambio el horario o los domicilios?",

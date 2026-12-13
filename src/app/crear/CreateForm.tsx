@@ -3,9 +3,10 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { BusinessCard } from "@/components/BusinessCard";
 import { CATEGORIES, CATEGORY_COLORS, PLAN_LIMITS, PLANS, SECTION_SUGGESTIONS, TRIAL_DAYS, ZONES, type PlanId } from "@/lib/constants";
-import { cleanHandle, cop, hh, onlyDigits } from "@/lib/format";
+import { cleanHandle, cop, onlyDigits } from "@/lib/format";
 import { createBusiness, readMenuPhoto, type CreateState } from "./actions";
 import { MenuPhotoReader } from "@/components/MenuPhotoReader";
+import { ScheduleFields } from "@/components/ScheduleFields";
 
 type DraftProduct = { name: string; price: number; section: string; description: string };
 
@@ -16,7 +17,7 @@ const VITRINA = PLAN_LIMITS.vitrina;
 
 /** Pasos cortos para que el comerciante arme su página solo, desde el celular. */
 const STEPS = [
-  { title: "Tu negocio", hint: "Solo 4 datos para empezar." },
+  { title: "Tu negocio", hint: "Lo básico para que tus clientes te encuentren." },
   { title: "Tus productos", hint: "Empieza con 3 o 4. Después agregas más desde tu panel." },
   { title: "Fotos y detalles", hint: "Opcional: puedes saltar este paso y completarlo luego." },
   { title: "Publicar", hint: "Elige tu plan y un PIN para entrar a tu panel." },
@@ -26,7 +27,7 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
   const [state, action, pending] = useActionState<CreateState, FormData>(createBusiness, {});
   const [step, setStep] = useState(0);
   const [plan, setPlan] = useState<PlanId>(initialPlan);
-  const [d, setD] = useState({ name: "", slogan: "", category: CATEGORIES[0] as string, whatsapp: "", instagram: "", tiktok: "", facebook: "", pin: "" });
+  const [d, setD] = useState({ name: "", slogan: "", category: CATEGORIES[0] as string, whatsapp: "", barrio: "", address: "", instagram: "", tiktok: "", facebook: "", pin: "" });
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [products, setProducts] = useState<DraftProduct[]>([]);
   const [p, setP] = useState({ name: "", price: "", section: "", description: "" });
@@ -58,6 +59,8 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
   function missing(s: number): string {
     if (s === 0) {
       if (!d.name.trim()) return "Escribe el nombre de tu negocio.";
+      if (!d.barrio.trim()) return "Escribe el barrio de tu negocio.";
+      if (!d.address.trim()) return "Escribe la dirección de tu negocio (o una referencia para llegar).";
       if (onlyDigits(d.whatsapp).length < 7) return "Escribe un número de WhatsApp válido.";
     }
     if (s === 1 && !products.length) {
@@ -130,6 +133,11 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
               </select>
             </label>
           </div>
+          <div className="two">
+            <label>Barrio<input name="barrio" maxLength={40} placeholder="Ej. Centro" value={d.barrio} onChange={onText("barrio")} /></label>
+            <label>Dirección<input name="address" maxLength={60} placeholder="Ej. Cra 10 # 15-20" value={d.address} onChange={onText("address")} autoComplete="street-address" /></label>
+          </div>
+          <p className="small" style={{ margin: "-4px 0 0" }}>¿No tienes dirección exacta? Escribe una referencia, por ejemplo «Frente al parque principal».</p>
           <label>WhatsApp del negocio (aquí te llegan los pedidos)
             <input name="whatsapp" type="tel" inputMode="tel" maxLength={15} placeholder="300 123 4567" value={d.whatsapp} onChange={onText("whatsapp")} />
           </label>
@@ -193,16 +201,8 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
           <p className="small" style={{ margin: 0 }}>Si no subes portada, armamos una con tu nombre y el color de tu categoría.</p>
           <label>Frase corta<input name="slogan" maxLength={60} placeholder="Ej. El mejor asado de Flandes" value={d.slogan} onChange={onText("slogan")} /></label>
           <label>Sobre nosotros<textarea name="about" maxLength={400} placeholder="Cuenta qué vendes, desde cuándo y qué te hace especial." /></label>
-          <div className="two">
-            <label>Abre
-              <select name="openHour" defaultValue="8">{Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{hh(i)}</option>)}</select>
-            </label>
-            <label>Cierra
-              <select name="closeHour" defaultValue="20">{Array.from({ length: 24 }, (_, i) => <option key={i + 1} value={i + 1}>{hh((i + 1) % 24)}</option>)}</select>
-            </label>
-          </div>
+          <ScheduleFields />
           <label className="chk"><input type="checkbox" name="delivery" /> Hago domicilios</label>
-          <label>Dirección<input name="address" maxLength={60} placeholder="Cra 10 # 15-20, Girardot" /></label>
           <div className="two">
             <label>Instagram<input name="instagram" maxLength={30} placeholder="usuario" value={d.instagram} onChange={onText("instagram")} /></label>
             <label>TikTok<input name="tiktok" maxLength={30} placeholder="usuario" value={d.tiktok} onChange={onText("tiktok")} /></label>
@@ -230,7 +230,7 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
           <p className="small" style={{ margin: 0 }}>
             {plan === "vitrina"
               ? `Después sigues con el plan Gratis (hasta ${VITRINA.maxProducts} productos y ${VITRINA.maxPhotos} fotos visibles, sin enlaces a tus redes), o te quedas con Plus desde tu panel.`
-              : "Tu plan se activa cuando confirmemos el pago. No pierdes nada de lo que subas."}
+              : "No te cobramos nada ahora: pagas desde tu panel cuando quieras. Si cambias de idea, ahí mismo puedes seguir con el plan Gratis."}
           </p>
           <label>PIN para entrar a tu panel (4 números; anótalo)
             <input name="pin" inputMode="numeric" maxLength={4} autoComplete="off" placeholder="Ej. 4821" value={d.pin}

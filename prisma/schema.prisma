@@ -18,13 +18,17 @@ model Business {
   about     String   @default("")
   whatsapp  String
   address   String   @default("")
+  /// Barrio del negocio (se pide al crear la página)
+  barrio    String   @default("")
   instagram String   @default("")
   tiktok    String   @default("")
   facebook  String   @default("")
   /// Página web propia del negocio (se muestra desde el plan Plus)
   website   String   @default("")
   openHour  Int      @default(8)
-  closeHour Int      @default(20)
+  closeHour Int      @default(20) // 1–24; si no es mayor que openHour, cierra al día siguiente
+  /// Días que atiende: números de 0 (domingo) a 6 (sábado), por ejemplo "123456"
+  openDays  String   @default("0123456")
   delivery  Boolean  @default(false)
   color     String   @default("#0b3d5c")
   logoUrl   String?

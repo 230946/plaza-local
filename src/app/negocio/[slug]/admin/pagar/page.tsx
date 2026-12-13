@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { isOwner } from "@/lib/auth";
 import { effectivePlan, PAY_OPTIONS, PLANS, planName, trialDaysLeft } from "@/lib/constants";
 import { onlyDigits, waNumber } from "@/lib/format";
-import { payPlan } from "../actions";
+import { keepFreePlan, payPlan } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Pagar mi plan", robots: { index: false } };
@@ -64,6 +64,13 @@ export default async function PagarPage({ params, searchParams }: Props) {
           );
         })}
       </div>
+
+      {!paid && (
+        <form action={keepFreePlan.bind(null, b.slug)} className="box" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, justifyContent: "space-between" }}>
+          <span className="small">¿Te equivocaste de plan? Sigue con el plan Gratis: no pagas nada y tu página sigue publicada.</span>
+          <button className="btn ghost" type="submit">Seguir con el plan Gratis</button>
+        </form>
+      )}
 
       <p className="small">
         Al pagar te llevamos a la página segura de Bold. Tus productos, fotos y estadísticas se mantienen igual.
