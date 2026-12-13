@@ -4,7 +4,8 @@ import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { checkPin, grantOwner, isOwner, revokeOwner } from "@/lib/auth";
-import { cleanDays, cleanWebsite, onlyDigits, slugify } from "@/lib/format";
+import { cleanWebsite, onlyDigits, slugify } from "@/lib/format";
+import { readScheduleForm } from "@/lib/schedule";
 import { fromLocalInput } from "@/lib/posts";
 import { saveImage } from "@/lib/uploads";
 import { redirect } from "next/navigation";
@@ -301,13 +302,13 @@ export async function setAddress(slug: string, fd: FormData) {
 
 export async function setSchedule(slug: string, fd: FormData) {
   const id = await ownBusiness(slug);
-  const openHour = Number(fd.get("openHour"));
-  const closeHour = Number(fd.get("closeHour"));
-  const openDays = cleanDays(fd.getAll("days"));
-  const okHours = Number.isInteger(openHour) && Number.isInteger(closeHour) && openHour >= 0 && openHour < 24 && closeHour >= 1 && closeHour <= 24 && closeHour % 24 !== openHour;
-  if (!okHours) redirect(`/negocio/${slug}/admin?hor=horas#horario`);
-  if (!openDays) redirect(`/negocio/${slug}/admin?hor=dias#horario`);
-  await prisma.business.update({ where: { id }, data: { openHour, closeHour, openDays, delivery: fd.get("delivery") === "on" } });
+  const hours = readScheduleForm(fd);
+  if (!hours.ok) redirect(`/negocio/${slug}/admin?hor=${encodeURIComponent(hours.error)}#horario`);
+  const { openHour, closeHour, openDays, shifts } = hours;
+  await prisma.business.update({
+    where: { id },
+    data: { openHour, closeHour, openDays, schedule: JSON.stringify(shifts), delivery: fd.get("delivery") === "on" },
+  });
   refresh(slug);
   redirect(`/negocio/${slug}/admin?hor=ok#horario`);
 }

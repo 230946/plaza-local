@@ -69,8 +69,6 @@ export function daysLabel(days: string) {
   return cap(names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`);
 }
 
-/** Horario para mostrar: "11:00 a 22:00" (las 24 salen como 00:00). */
-export const hoursLabel = (openHour: number, closeHour: number) => `${hh(openHour % 24)} a ${hh(closeHour % 24)}`;
 
 export const onlyDigits = (s: string) => s.replace(/\D/g, "");
 

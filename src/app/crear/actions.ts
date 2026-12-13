@@ -5,7 +5,8 @@ import { prisma } from "@/lib/db";
 import { grantOwner, hashPin, isValidPin } from "@/lib/auth";
 import { saveImage } from "@/lib/uploads";
 import { CATEGORIES, CATEGORY_COLORS, isPlanId, trialEnd, ZONES } from "@/lib/constants";
-import { cleanDays, cleanHandle, cleanWebsite, onlyDigits, slugify } from "@/lib/format";
+import { cleanHandle, cleanWebsite, onlyDigits, slugify } from "@/lib/format";
+import { readScheduleForm } from "@/lib/schedule";
 import { awardReferral, findReferrer } from "@/lib/referrals";
 import { headers } from "next/headers";
 import { allowMenuRead, readMenu, type ReadResult } from "@/lib/menuReader";
@@ -29,9 +30,7 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
   const zone = str(fd, "zone", 30);
   const whatsapp = onlyDigits(str(fd, "whatsapp", 15));
   const pin = onlyDigits(str(fd, "pin", 4));
-  const openHour = Number(fd.get("openHour"));
-  const closeHour = Number(fd.get("closeHour"));
-  const openDays = cleanDays(fd.getAll("days"));
+  const hours = readScheduleForm(fd);
   // Un plan pagado no se activa al crear: queda como solicitud hasta confirmar el pago.
   const chosen = fd.get("plan");
   const requestedPlan = isPlanId(chosen) && chosen !== "vitrina" ? chosen : null;
@@ -65,9 +64,8 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
   if (website === null) return { error: "Revisa la dirección de tu página web (ejemplo: minegocio.com)." };
   if (!CATEGORIES.includes(category as never)) return { error: "Elige una categoría." };
   if (!ZONES.includes(zone as never)) return { error: "Elige tu municipio." };
-  if (!(Number.isInteger(openHour) && Number.isInteger(closeHour) && openHour >= 0 && openHour < 24 && closeHour >= 1 && closeHour <= 24 && closeHour % 24 !== openHour))
-    return { error: "Revisa el horario: la hora de abrir y la de cerrar no pueden ser la misma." };
-  if (!openDays) return { error: "Marca al menos un día en que atiendes." };
+  if (!hours.ok) return { error: hours.error };
+  const { openHour, closeHour, openDays } = hours;
 
   // Código de quien lo recomendó (opcional). Un código propio (mismo WhatsApp) no da puntos.
   const refCode = str(fd, "ref", 20);
@@ -93,7 +91,7 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
   const b = await prisma.$transaction(async (tx) => {
     const created = await tx.business.create({
       data: {
-        slug, name, category, zone, whatsapp, openHour, closeHour, openDays,
+        slug, name, category, zone, whatsapp, openHour, closeHour, openDays, schedule: JSON.stringify(hours.shifts),
         slogan: str(fd, "slogan", 60),
         about: str(fd, "about", 400),
         address: str(fd, "address", 60),

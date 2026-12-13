@@ -5,7 +5,7 @@ import { CATEGORIES, CATEGORY_ICON, categoryLabel, categoryOf, limitsOf, OTHER_C
 import { postCardSelect, visiblePost } from "@/lib/posts";
 import { clientZone, isZone } from "@/lib/zone";
 import { PostCard } from "@/components/PostCard";
-import { isOpen } from "@/lib/format";
+import { isOpenNow } from "@/lib/schedule";
 import { seasonOn } from "@/lib/temporada";
 import { BusinessCard, type CardData } from "@/components/BusinessCard";
 import { ChipRow } from "@/components/ChipRow";
@@ -42,7 +42,7 @@ const CRAVINGS = ["🍕 Pizza", "🍦 Helado", "🍗 Pollo asado", "🥐 Pan", "
 
 const select = {
   slug: true, name: true, slogan: true, category: true, color: true, coverUrl: true, zone: true, delivery: true,
-  whatsapp: true, instagram: true, tiktok: true, facebook: true, openHour: true, closeHour: true, openDays: true,
+  whatsapp: true, instagram: true, tiktok: true, facebook: true, openHour: true, closeHour: true, openDays: true, schedule: true,
   plan: true, planUntil: true, trialEndsAt: true, createdAt: true,
 } satisfies Prisma.BusinessSelect;
 
@@ -51,7 +51,7 @@ type Row = Prisma.BusinessGetPayload<{ select: typeof select }>;
 function toCard(b: Row, now: Date): CardData {
   const l = limitsOf(b, now);
   const social = l.social ? {} : { instagram: "", tiktok: "", facebook: "" }; // redes desde el plan Plus
-  return { ...b, ...social, open: isOpen(b.openHour, b.closeHour, b.openDays, now), featured: l.featured };
+  return { ...b, ...social, open: isOpenNow(b, now), featured: l.featured };
 }
 
 function hrefWith(current: Search, patch: Partial<Search>) {

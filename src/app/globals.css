@@ -651,12 +651,16 @@ fieldset[hidden] { display: none; }
 .webform p { grid-column: 1 / -1; }
 .addrform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; align-items: end; gap: 10px; }
 .addrform p { grid-column: 1 / -1; }
-.f .days { border: 0; padding: 0; margin: 0; min-width: 0; }
+.shifts { display: grid; gap: 12px; }
+.f .shift { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 10px; }
+.shifts:has(.shift + .shift) .shift { border: 2px solid var(--line); border-radius: 14px; padding: 12px; }
+.f .shift legend { font-weight: 600; font-size: 14px; padding: 0 4px; }
 .f .dayrow { display: flex; gap: 6px; }
-.f .days legend { font-weight: 600; font-size: 14px; padding: 0; margin-bottom: 6px; }
-.f .days label { position: relative; flex: 1 1 0; max-width: 46px; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 50%; font-weight: 700; cursor: pointer; user-select: none; }
-.f .days label:has(input:checked) { border-color: var(--coral); background: var(--coral); color: #fff; }
-.f .days label:has(input:focus-visible) { outline: 3px solid var(--coral); outline-offset: 2px; }
-.f .days input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; }
+.f .dayrow label { position: relative; flex: 1 1 0; max-width: 46px; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 50%; font-weight: 700; cursor: pointer; user-select: none; }
+.f .dayrow label:has(input:checked) { border-color: var(--coral); background: var(--coral); color: #fff; }
+.f .dayrow label:has(input:focus-visible) { outline: 3px solid var(--coral); outline-offset: 2px; }
+.f .dayrow input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; }
+.warn-note { margin: 0; padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, #f0a020 16%, transparent); }
+.btn.sm { padding: 6px 12px; font-size: 14px; justify-self: start; }
 @media (max-width: 600px) { .addrform { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .webform { grid-template-columns: 1fr; } }

@@ -13,6 +13,7 @@ import { MenuImport } from "./MenuImport";
 import { menuReaderEnabled } from "@/lib/menuReader";
 import { keepFreePlan, lock, setAddress, setSchedule, setWebsite } from "./actions";
 import { ScheduleFields } from "@/components/ScheduleFields";
+import { shiftsOf } from "@/lib/schedule";
 import { effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
 import { colombiaDay } from "@/lib/format";
 import { ensureReferralCode } from "@/lib/referrals";
@@ -250,10 +251,9 @@ export default async function AdminPage({ params, searchParams }: Props) {
 
       <h3 id="horario" style={{ scrollMarginTop: 90 }}>Horario y domicilios</h3>
       {hor === "ok" && <div className="ok-box">Listo: guardamos tu horario y domicilios.</div>}
-      {hor === "dias" && <p className="err" role="alert">Marca al menos un día en que atiendes.</p>}
-      {hor === "horas" && <p className="err" role="alert">La hora de abrir y la de cerrar no pueden ser la misma.</p>}
-      <form className="box f" action={setSchedule.bind(null, b.slug)} key={`${b.openDays}-${b.openHour}-${b.closeHour}-${b.delivery}`}>
-        <ScheduleFields days={b.openDays} open={b.openHour} close={b.closeHour} />
+      {hor && hor !== "ok" && <p className="err" role="alert">{hor.slice(0, 120)}</p>}
+      <form className="box f" action={setSchedule.bind(null, b.slug)} key={`${b.schedule}-${b.openDays}-${b.openHour}-${b.closeHour}-${b.delivery}`}>
+        <ScheduleFields initial={shiftsOf(b)} />
         <label className="chk"><input type="checkbox" name="delivery" defaultChecked={b.delivery} /> Hago domicilios</label>
         <button className="btn" type="submit">Guardar</button>
       </form>

@@ -29,6 +29,8 @@ model Business {
   closeHour Int      @default(20) // 1–24; si no es mayor que openHour, cierra al día siguiente
   /// Días que atiende: números de 0 (domingo) a 6 (sábado), por ejemplo "123456"
   openDays  String   @default("0123456")
+  /// Horarios por días en JSON: [{"days":"12345","open":8,"close":18},{"days":"60","open":9,"close":14}]. Vacío = un solo horario (openDays, openHour, closeHour)
+  schedule  String   @default("")
   delivery  Boolean  @default(false)
   color     String   @default("#0b3d5c")
   logoUrl   String?

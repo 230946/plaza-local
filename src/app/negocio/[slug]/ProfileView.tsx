@@ -6,7 +6,8 @@ import { Cover, Logo } from "@/components/Cover";
 import { FavButton } from "@/components/FavButton";
 import { Icon } from "@/components/Icons";
 import { addRecent } from "@/lib/mine";
-import { cop, daysLabel, hoursLabel, isOpen, shortWebsite, waNumber } from "@/lib/format";
+import { cop, shortWebsite, waNumber } from "@/lib/format";
+import { isOpenNow, scheduleLines, todayLabel } from "@/lib/schedule";
 import { categoryLabel } from "@/lib/constants";
 
 export type ProfileProduct = {
@@ -16,7 +17,7 @@ export type ProfileProduct = {
 export type ProfileData = {
   slug: string; name: string; slogan: string; about: string; category: string; zone: string; color: string;
   coverUrl: string | null; logoUrl: string | null; whatsapp: string; address: string; barrio: string; instagram: string;
-  tiktok: string; facebook: string; website: string; openHour: number; closeHour: number; openDays: string; delivery: boolean;
+  tiktok: string; facebook: string; website: string; openHour: number; closeHour: number; openDays: string; schedule: string; delivery: boolean;
   products: ProfileProduct[]; gallery: string[];
 };
 
@@ -32,7 +33,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
   useEffect(() => addRecent(b.slug), [b.slug]);
   const [bump, setBump] = useState(0);
 
-  const open = isOpen(b.openHour, b.closeHour, b.openDays);
+  const open = isOpenNow(b);
   const wa = waNumber(b.whatsapp);
   const qty = (id: string) => cart[id] ?? 0;
   const total = b.products.reduce((s, p) => s + p.price * qty(p.id), 0);
@@ -104,7 +105,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
           <h1>{b.name}</h1>
           <p>{b.slogan}</p>
           <p className="small">
-            📍 {b.barrio ? `${b.barrio}, ${b.zone}` : b.zone} · {hoursLabel(b.openHour, b.closeHour)} ·{" "}
+            📍 {b.barrio ? `${b.barrio}, ${b.zone}` : b.zone} · {todayLabel(b)} ·{" "}
             {b.delivery ? "🛵 Domicilios" : "Recoger en tienda"}
           </p>
         </div>
@@ -137,7 +138,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
             <a href={hello} target="_blank" rel="noopener noreferrer"><Icon name="wa" />{b.whatsapp}</a>
             <div><Icon name="tel" />{b.whatsapp}</div>
             {(b.address || b.barrio) && <div><Icon name="map" />{place}</div>}
-            <div><Icon name="clock" />{daysLabel(b.openDays)}, {hoursLabel(b.openHour, b.closeHour)}</div>
+            <div><Icon name="clock" /><span>{scheduleLines(b).map((l) => <span key={l} style={{ display: "block" }}>{l}</span>)}</span></div>
             {b.instagram && <a href={links.ig} target="_blank" rel="noopener noreferrer"><Icon name="ig" />@{b.instagram}</a>}
             {b.tiktok && <a href={links.tt} target="_blank" rel="noopener noreferrer"><Icon name="tt" />@{b.tiktok}</a>}
             {b.facebook && <a href={links.fb} target="_blank" rel="noopener noreferrer"><Icon name="fb" />{b.facebook}</a>}
