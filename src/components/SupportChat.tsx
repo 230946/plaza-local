@@ -123,6 +123,12 @@ const FAQ: { id?: string; q: string; a: string; k: string[]; quick?: boolean; li
 // ---- Dudas de cada paso de «Crear mi página» y del panel (salen como sugerencias según dónde está la persona) ----
 FAQ.push(
   {
+    id: "guia", q: "¿Hay una guía paso a paso?",
+    k: ["guia", "manual", "paso a paso", "instrucciones", "tutorial", "pdf", "como se hace"],
+    a: "Sí. La guía tiene fotos de cada pantalla: los 4 pasos para crear tu página, cómo usar tu panel y los planes. La puedes ver aquí o descargarla en PDF para imprimirla.",
+    link: { href: "/guia", label: "Ver la guía" },
+  },
+  {
     id: "dir", q: "¿Qué pongo en dirección si no tengo?",
     k: ["direccion", "no tengo direccion", "sin direccion", "referencia", "barrio", "vereda", "ubicacion", "donde quedo"],
     a: "Escribe una referencia para que te encuentren, por ejemplo «Frente al parque principal» o «Al lado de la iglesia». En barrio pon el nombre de tu barrio o vereda. Después lo cambias en tu panel, en «Barrio y dirección».",
@@ -182,13 +188,13 @@ FAQ.push(
 
 /** Preguntas sugeridas según dónde está la persona (ids de FAQ). */
 const BY_CONTEXT: Record<HelpContext, { hello: string; ids: string[] }> = {
-  "crear-0": { hello: "Estás en el paso 1: los datos de tu negocio. Estas son las dudas más comunes:", ids: ["dir", "wa", "cat"] },
+  "crear-0": { hello: "Estás en el paso 1: los datos de tu negocio. Estas son las dudas más comunes:", ids: ["dir", "wa", "cat", "guia"] },
   "crear-1": { hello: "Estás en el paso 2: tus productos. Estas son las dudas más comunes:", ids: ["menu", "precio", "todos"] },
   "crear-2": { hello: "Estás en el paso 3: fotos y detalles. Estas son las dudas más comunes:", ids: ["sinfotos", "turnos", "fotos"] },
   "crear-3": { hello: "Estás en el último paso: elegir tu plan y tu PIN. Estas son las dudas más comunes:", ids: ["conviene", "cobran", "pin"] },
   panel: { hello: "Estás en tu panel. Esto es lo que más preguntan:", ids: ["qr", "precios", "horario", "equivoque"] },
   pagar: { hello: "Estás pagando tu plan. Esto es lo que más preguntan:", ids: ["pago", "equivoque", "comision"] },
-  planes: { hello: "Estas son las dudas más comunes sobre Plaza Local:", ids: ["planes", "prueba", "crear"] },
+  planes: { hello: "Estas son las dudas más comunes sobre Plaza Local:", ids: ["planes", "prueba", "crear", "guia"] },
 };
 
 const contextOf = (p: string): HelpContext =>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { PLANS, TRIAL_DAYS, ZONES_TEXT } from "@/lib/constants";
+import { PLANS, SETUP_PRICE, TRIAL_DAYS, ZONES_TEXT } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -130,7 +130,7 @@ export default async function Comerciantes() {
           </div>
           <p style={{ marginTop: 18 }}>
             <b>Prueba el plan Plus {TRIAL_DAYS} días gratis, sin tarjeta.</b> Sin costo de implementación: te registras y publicas hoy mismo.
-            ¿Prefieres que te lo montemos? Montaje opcional por $99.900.
+            ¿Prefieres que te lo montemos? Montaje opcional por {SETUP_PRICE}.
           </p>
         </div>
       </section>
@@ -145,7 +145,8 @@ export default async function Comerciantes() {
             </details>
           ))}
           <p style={{ marginTop: 22 }}>
-            <Link className="btn hot" href="/crear">Crear mi página</Link>
+            <Link className="btn hot" href="/crear">Crear mi página</Link>{" "}
+            <Link className="btn ghost" href="/guia">Ver la guía paso a paso</Link>
           </p>
         </div>
       </section>

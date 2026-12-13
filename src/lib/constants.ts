@@ -1,5 +1,7 @@
 /** Días de plan Plus gratis al crear la página. */
 export const TRIAL_DAYS = 30;
+/** Montaje opcional: armamos la página por el comerciante (pago único). */
+export const SETUP_PRICE = "$99.900";
 
 export const ZONES = ["Girardot", "Flandes", "Ricaurte", "Melgar"] as const;
 /** Tipos de publicación de "Vida en el municipio". */

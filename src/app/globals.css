@@ -166,8 +166,9 @@ fieldset[hidden] { display: none; }
 .step-nav .btn:last-child { min-width: 180px; }
 .f details summary { cursor: pointer; padding: 4px 0; }
 @media (max-width: 600px) { .steps li { font-size: 0; gap: 0; } .steps li span { font-size: 12px; } .step-nav .btn { flex: 1; } }
-.prow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .prow b { white-space: nowrap; }
+.prow .btn { width: auto; min-width: 0; padding-inline: 14px; }
 @media (max-width: 860px) { .builder { grid-template-columns: 1fr; } .prev { position: static; } .two { grid-template-columns: 1fr; } }
 
 /* perfil */
