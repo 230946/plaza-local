@@ -59,7 +59,7 @@ const FAQ: { id?: string; q: string; a: string; k: string[]; quick?: boolean; li
   },
   {
     id: "planes", q: "¿Qué incluye cada plan?", quick: true,
-    k: ["plan", "planes", "gratis", "vitrina", "local", "destacado", "plus", "premium", "incluye", "diferencia", "cuesta", "costo", "valor", "precio del plan", "cuanto"],
+    k: ["plan", "planes", "gratis", "vitrina", "plan local", "destacado", "plus", "premium", "incluye", "diferencia", "cuesta", "costo", "valor", "precio del plan", "cuanto"],
     a: `El plan Gratis no cuesta nada: botones de WhatsApp, llamada y mapa, y hasta 10 productos. Plus y Premium traen menú completo, carrito de pedidos, estadísticas, QR y enlaces a tu Instagram, TikTok, Facebook y página web. Puedes probar Plus ${TRIAL_DAYS} días gratis.`,
     link: { href: "/comerciantes#planes", label: "Ver planes" },
   },
@@ -121,7 +121,34 @@ const FAQ: { id?: string; q: string; a: string; k: string[]; quick?: boolean; li
 ];
 
 // ---- Dudas de cada paso de «Crear mi página» y del panel (salen como sugerencias según dónde está la persona) ----
+// ---- Qué es Plaza Local (para quien llega sin saber nada) ----
 FAQ.push(
+  {
+    id: "quees", q: "¿Qué es Plaza Local?", quick: true,
+    k: [
+      "que es plaza", "que es esto", "que es esta pagina", "que es la pagina", "que es este sitio", "que es la plataforma", "que es la app",
+      "de que se trata", "de que trata", "que hacen", "que ofrecen", "que venden", "a que se dedican", "quienes son", "quien es", "que es djpos",
+      "como funciona plaza", "como funciona la pagina", "como funciona esto", "explicame", "no entiendo", "informacion", "mas info",
+    ],
+    a: `Plaza Local es el directorio de negocios de ${ZONES_TEXT}. Cada negocio tiene su propia página con su menú o catálogo, precios, fotos, horario, ubicación y botón de WhatsApp. Los clientes te encuentran buscando por categoría o por barrio, arman su pedido y te llega directo a tu WhatsApp, sin comisiones. Tú la creas desde el celular en unos 10 minutos y empiezas con ${TRIAL_DAYS} días gratis del plan Plus.`,
+    link: { href: "/crear", label: "Crear mi página" },
+  },
+  {
+    id: "sirve", q: "¿Para qué me sirve tener mi página?",
+    k: ["para que sirve", "para que me sirve", "beneficio", "ventaja", "por que me conviene", "vale la pena", "por que deberia", "que gano", "me sirve", "ayuda a vender", "mas clientes", "mas ventas"],
+    a: "Para que te encuentren y te pidan más fácil: los clientes ven tu menú y precios actualizados, te piden por WhatsApp con el pedido ya armado, ven cómo llegar en el mapa y si estás abierto. Además te da un enlace y un QR para compartir en tus estados, redes y en tu local, y ves cuántas personas visitan tu página.",
+    link: { href: "/comerciantes", label: "Ver cómo funciona" },
+  },
+  {
+    id: "encuentran", q: "¿Cómo me encuentran los clientes?",
+    k: ["me encuentran", "encontrar", "buscar", "busqueda", "me ven", "quien entra", "quien ve"],
+    a: `Los clientes entran a plaza.djmpos.com y buscan por categoría (comidas, bares, peluquerías…), por municipio, por barrio o por nombre; también ven quién está abierto ahora. Además compartes tu enlace y tu QR, y tu página puede salir en Google.`,
+  },
+  {
+    id: "confiable", q: "¿Es confiable? ¿Quién está detrás?",
+    k: ["confiable", "seguro", "es real", "estafa", "enganio", "quien esta detras", "quien lo hace", "empresa", "djpos", "contacto", "hablar con alguien"],
+    a: "Plaza Local es un proyecto de DJPOS para los negocios de la región. No te pedimos tarjeta para empezar y no cobramos comisión por tus ventas: los pedidos y los pagos van directo entre tú y tu cliente. Si quieres hablar con una persona, escríbenos por WhatsApp.",
+  },
   {
     id: "guia", q: "¿Hay una guía paso a paso?",
     k: ["guia", "manual", "paso a paso", "instrucciones", "tutorial", "pdf", "como se hace"],
@@ -194,11 +221,14 @@ const BY_CONTEXT: Record<HelpContext, { hello: string; ids: string[] }> = {
   "crear-3": { hello: "Estás en el último paso: elegir tu plan y tu PIN. Estas son las dudas más comunes:", ids: ["conviene", "cobran", "pin"] },
   panel: { hello: "Estás en tu panel. Esto es lo que más preguntan:", ids: ["qr", "precios", "horario", "equivoque"] },
   pagar: { hello: "Estás pagando tu plan. Esto es lo que más preguntan:", ids: ["pago", "equivoque", "comision"] },
-  planes: { hello: "Estas son las dudas más comunes sobre Plaza Local:", ids: ["planes", "prueba", "crear", "guia"] },
+  planes: { hello: "Estas son las dudas más comunes sobre Plaza Local:", ids: ["quees", "planes", "crear", "guia"] },
 };
 
 const contextOf = (p: string): HelpContext =>
   p.startsWith("/crear") ? "crear-0" : /\/admin\/pagar/.test(p) ? "pagar" : /\/admin/.test(p) ? "panel" : "planes";
+
+/** Preguntas muy generales («¿qué es?», «info»): si nada más coincide, se explica qué es Plaza Local. */
+const GENERIC = ["que es", "como funciona", "plaza local", "info", "me interesa", "interesado", "interesada", "quiero saber", "cuentame", "explica", "detalles"];
 
 const GREETING = ["hola", "buenas", "buenos dias", "buen dia", "saludos", "que tal", "gracias"];
 
@@ -212,6 +242,7 @@ export function answer(text: string, menuReader = false) {
     const s = f.k.reduce((n, k) => n + (t.includes(k) ? k.length : 0), 0);
     if (s > score) { score = s; best = f; }
   }
+  if (!best && GENERIC.some((g) => t.includes(g))) best = FAQ.find((f) => f.id === "quees") ?? null;
   if (!best && GREETING.some((g) => t.includes(` ${g}`))) {
     return {
       q: "saludo",
