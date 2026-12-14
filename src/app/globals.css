@@ -677,3 +677,25 @@ fieldset[hidden] { display: none; }
 .btn.sm { padding: 6px 12px; font-size: 14px; justify-self: start; }
 @media (max-width: 600px) { .addrform { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .webform { grid-template-columns: 1fr; } }
+
+/* Estadísticas del administrador */
+.stat-kp { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stat-kp div { border: 1px solid var(--line); }
+.stat-kp em { display: block; margin-top: 4px; font-size: 12.5px; font-style: normal; font-weight: 700; color: var(--mut); }
+.stat-h { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+.vbars { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 180px; padding-top: 18px; border-bottom: 1px solid var(--line); }
+.vmax { position: absolute; top: 0; left: 0; font-size: 12px; color: var(--mut); }
+.vbar { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; outline: none; }
+.vbar i { display: block; width: 100%; min-height: 1px; border-radius: 4px 4px 0 0; background: light-dark(#1f6f9f, #3a9fe0); }
+.vbar:hover i, .vbar:focus-visible i { background: var(--ink); }
+.vbar:hover::after, .vbar:focus-visible::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); z-index: 2; padding: 4px 8px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.vbar:first-of-type:hover::after, .vbar:nth-of-type(2):hover::after { left: 0; transform: none; }
+.vbar:last-child:hover::after, .vbar:nth-last-child(2):hover::after { left: auto; right: 0; transform: none; }
+.vaxis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--mut); }
+.stat-t { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
+.stat-t td:first-child { min-width: 170px; }
+.stat-t th, .stat-t td { padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.stat-t th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); white-space: nowrap; }
+.stat-t td:nth-child(n+3) { font-variant-numeric: tabular-nums; }
+.stat-t tr:last-child td { border-bottom: 0; }
+@media (max-width: 600px) { .stat-kp { grid-template-columns: 1fr 1fr; } .stat-kp.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .vbars { height: 140px; } }

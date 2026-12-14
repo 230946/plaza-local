@@ -28,7 +28,7 @@ export async function adminLogin(formData: FormData) {
   }
   adminLoginOk(ip);
   await grantAdmin();
-  redirect("/admin/vida");
+  redirect("/admin/estadisticas");
 }
 
 export async function adminLogout() {

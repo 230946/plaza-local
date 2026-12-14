@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Administrador", robots: { index: false } };
 
 export default async function AdminLogin({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
-  if (await isAdmin()) redirect("/admin/vida");
+  if (await isAdmin()) redirect("/admin/estadisticas");
   const { e } = await searchParams;
 
   return (

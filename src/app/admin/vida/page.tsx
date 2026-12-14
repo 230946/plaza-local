@@ -23,6 +23,7 @@ export default async function AdminPosts({ searchParams }: { searchParams: Promi
             <p className="small">{posts.length} {posts.length === 1 ? "publicación" : "publicaciones"}</p>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
+            <Link className="btn ghost" href="/admin/estadisticas">Estadísticas</Link>
             <Link className="btn hot" href="/admin/vida/nueva">+ Nueva publicación</Link>
             <form action={adminLogout}><button className="btn ghost" type="submit">Salir</button></form>
           </div>
