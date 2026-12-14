@@ -11,22 +11,22 @@ import { Referrals } from "./Referrals";
 import { PhotoEditor } from "./PhotoEditor";
 import { MenuImport } from "./MenuImport";
 import { menuReaderEnabled } from "@/lib/menuReader";
-import { keepFreePlan, lock, setAddress, setCategory, setSchedule, setWebsite } from "./actions";
+import { keepFreePlan, lock, setAddress, setCategory, setInfo, setSchedule, setWebsite } from "./actions";
 import { ScheduleFields } from "@/components/ScheduleFields";
 import { HelpLink, HelpNudge } from "@/components/HelpLinks";
 import { shiftsOf } from "@/lib/schedule";
-import { CATEGORIES, effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
+import { CATEGORIES, ZONES, effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
 import { colombiaDay } from "@/lib/format";
 import { ensureReferralCode } from "@/lib/referrals";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel del dueño", robots: { index: false } };
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string; web?: string; dir?: string; hor?: string; gratis?: string; cat?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string; web?: string; dir?: string; hor?: string; gratis?: string; cat?: string; info?: string }> };
 
 export default async function AdminPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { nuevo, pagado, vida, canje, web, dir, hor, gratis, cat } = await searchParams;
+  const { nuevo, pagado, vida, canje, web, dir, hor, gratis, cat, info } = await searchParams;
   const b = await prisma.business.findUnique({
     where: { slug },
     include: {
@@ -235,6 +235,37 @@ export default async function AdminPage({ params, searchParams }: Props) {
         entries={b.pointEntries}
         msg={canje}
       />
+
+      <h3 id="datos" style={{ scrollMarginTop: 90 }}>Datos del negocio</h3>
+      {info === "ok" && <div className="ok-box">Listo: guardamos los datos de tu negocio.</div>}
+      {info && info !== "ok" && (
+        <p className="err" role="alert">
+          {info === "nombre" ? "Escribe el nombre del negocio." : info === "wa" ? "Escribe un número de WhatsApp válido." : "Elige tu municipio."}
+        </p>
+      )}
+      <form className="box f" action={setInfo.bind(null, b.slug)} key={`${b.name}-${b.zone}-${b.whatsapp}-${b.slogan}-${b.about}-${b.instagram}-${b.tiktok}-${b.facebook}`}>
+        <label>Nombre del negocio<input name="name" maxLength={40} required defaultValue={b.name} autoComplete="organization" /></label>
+        <div className="two">
+          <label>Municipio
+            <select name="zone" defaultValue={ZONES.includes(b.zone as never) ? b.zone : ""}>
+              {!ZONES.includes(b.zone as never) && <option value="" disabled>Elige tu municipio</option>}
+              {ZONES.map((z) => <option key={z}>{z}</option>)}
+            </select>
+          </label>
+          <label>WhatsApp y teléfono
+            <input name="whatsapp" type="tel" inputMode="tel" maxLength={15} required placeholder="300 123 4567" defaultValue={b.whatsapp} />
+          </label>
+        </div>
+        <label>Frase corta<input name="slogan" maxLength={60} placeholder="Ej. El mejor asado de Flandes" defaultValue={b.slogan} /></label>
+        <label>Sobre nosotros<textarea name="about" maxLength={400} placeholder="Cuenta qué vendes, desde cuándo y qué te hace especial." defaultValue={b.about} /></label>
+        <div className="two">
+          <label>Instagram<input name="instagram" maxLength={30} placeholder="usuario" defaultValue={b.instagram} /></label>
+          <label>TikTok<input name="tiktok" maxLength={30} placeholder="usuario" defaultValue={b.tiktok} /></label>
+        </div>
+        <label>Facebook<input name="facebook" maxLength={50} placeholder="nombre de la página" defaultValue={b.facebook} /></label>
+        <button className="btn" type="submit">Guardar</button>
+        <p className="small" style={{ margin: 0 }}>A este WhatsApp te llegan los pedidos, y es el mismo número del botón «Llamar». Si cambias el nombre, la dirección de tu página y tu QR siguen siendo los mismos.</p>
+      </form>
 
       <h3 id="fotos">Fotos de tu negocio</h3>
       <PhotoEditor slug={b.slug} logoUrl={b.logoUrl} coverUrl={b.coverUrl} photos={b.gallery} maxVisible={limits.maxPhotos} />

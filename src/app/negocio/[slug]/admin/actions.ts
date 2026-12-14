@@ -4,12 +4,12 @@ import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { checkPin, grantOwner, isOwner, revokeOwner } from "@/lib/auth";
-import { cleanWebsite, onlyDigits, slugify } from "@/lib/format";
+import { cleanHandle, cleanWebsite, onlyDigits, slugify } from "@/lib/format";
 import { readScheduleForm } from "@/lib/schedule";
 import { fromLocalInput } from "@/lib/posts";
 import { saveImage } from "@/lib/uploads";
 import { redirect } from "next/navigation";
-import { CATEGORIES, CATEGORY_COLORS, limitsOf, MERCHANT_POST_KINDS, PAY_OPTIONS } from "@/lib/constants";
+import { CATEGORIES, CATEGORY_COLORS, limitsOf, MERCHANT_POST_KINDS, PAY_OPTIONS, ZONES } from "@/lib/constants";
 import { activatePayment, boldKeys, canSimulatePayments, newOrderId } from "@/lib/payments";
 import { redeemPrize } from "@/lib/referrals";
 import { allowMenuRead, readMenu, type MenuItem, type ReadResult } from "@/lib/menuReader";
@@ -314,6 +314,35 @@ export async function setAddress(slug: string, fd: FormData) {
   await prisma.business.update({ where: { id }, data: { barrio, address } });
   refresh(slug);
   redirect(`/negocio/${slug}/admin?dir=ok#direccion`);
+}
+
+// ---- Datos del negocio: nombre, municipio, WhatsApp, textos y redes (todos los planes) ----
+// El slug (la dirección de la página) no cambia al renombrar, para que el QR y los enlaces ya compartidos sigan sirviendo.
+
+export async function setInfo(slug: string, fd: FormData) {
+  const id = await ownBusiness(slug);
+  const str = (k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
+  const name = str("name", 40);
+  const zone = str("zone", 30);
+  const whatsapp = onlyDigits(str("whatsapp", 15));
+  const back = (code: string) => redirect(`/negocio/${slug}/admin?info=${code}#datos`);
+  if (!name) back("nombre");
+  if (whatsapp.length < 7) back("wa");
+  if (!ZONES.includes(zone as never)) back("zona");
+  await prisma.business.update({
+    where: { id },
+    data: {
+      name, zone, whatsapp,
+      slogan: str("slogan", 60),
+      about: str("about", 400),
+      instagram: cleanHandle(str("instagram", 30)),
+      tiktok: cleanHandle(str("tiktok", 30)),
+      facebook: cleanHandle(str("facebook", 50)),
+    },
+  });
+  refresh(slug);
+  revalidatePath("/");
+  redirect(`/negocio/${slug}/admin?info=ok#datos`);
 }
 
 // ---- Días, horario y domicilios (todos los planes) ----
