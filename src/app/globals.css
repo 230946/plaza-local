@@ -458,7 +458,7 @@ fieldset[hidden] { display: none; }
 .sup-av { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgb(255 255 255 / .15); font-size: 20px; }
 .sup-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
 .sup-msg { max-width: 86%; padding: 10px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.45; animation: rise .2s both; }
-.sup-msg.bot { align-self: flex-start; background: var(--card); border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.sup-msg.bot { white-space: pre-line; align-self: flex-start; background: var(--card); border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
 .sup-msg.me { align-self: flex-end; background: var(--river); color: #fff; border-bottom-right-radius: 4px; }
 .sup-link { display: block; margin-top: 6px; font-weight: 800; color: var(--err); text-decoration: none; }
 .sup-msg.typing { display: flex; gap: 4px; padding: 14px; }
