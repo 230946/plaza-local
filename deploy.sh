@@ -68,8 +68,14 @@ else
 fi
 pm2 save
 
-sleep 4
-code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3002/ || true)
-if [ "$code" = "200" ]; then echo "✅ Plaza Local publicado"; else echo "⚠️  Respondió $code. Revisa: pm2 logs plaza-local"; exit 1; fi
+# Next tarda unos segundos en arrancar: prueba cada 2 s hasta 30 s antes de avisar
+echo "▶ Esperando que la página responda..."
+code=000
+for _ in $(seq 1 15); do
+  sleep 2
+  code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3002/ || true)
+  [ "$code" = "200" ] && break
+done
+if [ "$code" = "200" ]; then echo "✅ Plaza Local publicado"; else echo "⚠️  Respondió $code después de 30 s. Revisa: pm2 logs plaza-local"; exit 1; fi
 exit 0
 }
