@@ -71,6 +71,8 @@ export function readScheduleForm(fd: FormData): ScheduleResult {
     if (!days) return { ok: false, error: `Marca los días del horario ${n}.` };
     const s = { days, open, close };
     if (!validShift(s)) return { ok: false, error: `En el horario ${n}, la hora de abrir y la de cerrar no pueden ser la misma.` };
+    // Abrir en la tarde y "cerrar" a las 12 del mediodía siguiente casi siempre es un error: querían medianoche
+    if (open > 12 && close === 12) return { ok: false, error: `En el horario ${n} elegiste cerrar a las 12:00 m. (mediodía del día siguiente). Si cierras a medianoche, elige 12:00 a. m. (medianoche).` };
     const repeated = [...days].find((d) => shifts.some((x) => x.days.includes(d)));
     if (repeated) return { ok: false, error: `El ${DAY_NAMES[Number(repeated)]} está en dos horarios. Déjalo solo en uno.` };
     shifts.push(s);

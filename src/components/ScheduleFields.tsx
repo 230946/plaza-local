@@ -9,6 +9,9 @@ import { ampm, MAX_SHIFTS, type Shift } from "@/lib/schedule";
  * Envía por cada horario i: days{i} (un valor por día marcado, 0 = domingo), open{i} y close{i} (1–24).
  * Al marcar un día en un horario se quita de los demás, para que no quede repetido.
  */
+/** En la lista, las 12 del día y las de la noche dicen cuál es: "12:00 m." solo confunde. */
+const optLabel = (h: number) => (h === 12 ? "12:00 m. (mediodía)" : h % 24 === 0 ? "12:00 a. m. (medianoche)" : ampm(h));
+
 export function ScheduleFields({ initial }: { initial?: Shift[] }) {
   const [shifts, setShifts] = useState<Shift[]>(initial?.length ? initial : [{ days: "0123456", open: 8, close: 20 }]);
 
@@ -39,12 +42,12 @@ export function ScheduleFields({ initial }: { initial?: Shift[] }) {
             <div className="two">
               <label>Abre
                 <select name={`open${i}`} value={s.open} onChange={(e) => set(i, "open", Number(e.target.value))}>
-                  {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{ampm(h)}</option>)}
+                  {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{optLabel(h)}</option>)}
                 </select>
               </label>
               <label>Cierra
                 <select name={`close${i}`} value={s.close} onChange={(e) => set(i, "close", Number(e.target.value))}>
-                  {Array.from({ length: 24 }, (_, h) => <option key={h + 1} value={h + 1}>{h + 1 === 24 ? "12:00 a. m. (medianoche)" : ampm(h + 1)}</option>)}
+                  {Array.from({ length: 24 }, (_, h) => <option key={h + 1} value={h + 1}>{optLabel(h + 1)}</option>)}
                 </select>
               </label>
             </div>
@@ -54,6 +57,7 @@ export function ScheduleFields({ initial }: { initial?: Shift[] }) {
               <p className="small warn-note">
                 Abre a las {ampm(s.open)} y cierra a las {ampm(s.close)} <b>del día siguiente</b>.
                 {s.open >= 5 && s.open <= 11 && s.close <= 11 ? ` ¿Querías decir ${ampm(s.close + 12)}?` : ""}
+                {s.close === 12 ? " ¿Querías decir 12:00 a. m. (medianoche)? Las 12:00 m. son el mediodía." : ""}
               </p>
             ) : null}
             {!s.days && <p className="err" style={{ margin: 0 }}>Marca los días de este horario o quítalo.</p>}
