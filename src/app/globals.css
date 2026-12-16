@@ -699,3 +699,8 @@ fieldset[hidden] { display: none; }
 .stat-t td:nth-child(n+3) { font-variant-numeric: tabular-nums; }
 .stat-t tr:last-child td { border-bottom: 0; }
 @media (max-width: 600px) { .stat-kp { grid-template-columns: 1fr 1fr; } .stat-kp.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .vbars { height: 140px; } }
+
+/* Hora y minutos del horario, lado a lado */
+.hm { display: flex; gap: 6px; }
+.hm select:first-child { flex: 1; min-width: 0; }
+.hm select:last-child { width: 78px; flex: none; }

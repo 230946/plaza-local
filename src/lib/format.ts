@@ -16,9 +16,9 @@ export function slugify(s: string) {
 export const normalize = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
-/** Hora actual en Colombia (UTC-5, sin horario de verano). */
+/** Hora actual en Colombia (UTC-5, sin horario de verano), con los minutos como decimales: 16.5 = 4:30 p. m. */
 export function colombiaHour(date = new Date()) {
-  return (date.getUTCHours() + 24 - 5) % 24;
+  return (date.getUTCHours() + 24 - 5) % 24 + date.getUTCMinutes() / 60;
 }
 
 /** Día actual en Colombia como fecha a medianoche UTC (para columnas @db.Date). daysAgo resta días. */
@@ -44,7 +44,7 @@ export const cleanDays = (values: FormDataEntryValue[]) =>
   [...new Set(values.map(String).filter((v) => /^[0-6]$/.test(v)))].sort().join("");
 
 /**
- * ¿Está abierto ahora? closeHour va de 1 a 24; si no es mayor que openHour, cierra al día siguiente
+ * ¿Está abierto ahora? closeHour va de 0.25 a 24 (con minutos en decimales); si no es mayor que openHour, cierra al día siguiente
  * (un bar de 18:00 a 02:00 sigue abierto el sábado a la 1:00 si abrió el viernes).
  */
 export function isOpen(openHour: number, closeHour: number, days: string = ALL_DAYS, date = new Date()) {

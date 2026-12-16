@@ -2,15 +2,38 @@
 
 import { useState } from "react";
 import { WEEK } from "@/lib/format";
-import { ampm, MAX_SHIFTS, type Shift } from "@/lib/schedule";
+import { ampm, MAX_SHIFTS, MINUTES, type Shift } from "@/lib/schedule";
 
 /**
  * Días y horas de atención, con uno o varios horarios (por ejemplo, entre semana y fines de semana).
- * Envía por cada horario i: days{i} (un valor por día marcado, 0 = domingo), open{i} y close{i} (1–24).
+ * Envía por cada horario i: days{i} (un valor por día marcado, 0 = domingo), open{i} (0–23) y close{i} (1–24) con la hora,
+ * y openm{i} y closem{i} con los minutos (0, 15, 30 o 45).
  * Al marcar un día en un horario se quita de los demás, para que no quede repetido.
  */
-/** En la lista, las 12 del día y las de la noche dicen cuál es: "12:00 m." solo confunde. */
-const optLabel = (h: number) => (h === 12 ? "12:00 m. (mediodía)" : h % 24 === 0 ? "12:00 a. m. (medianoche)" : ampm(h));
+/** Hora sin minutos para la lista. Las 12 del día y las de la noche dicen cuál es: "12 m." solo confunde. */
+const hourLabel = (h: number) =>
+  h === 12 ? "12 m. (mediodía)" : h % 24 === 0 ? "12 a. m. (medianoche)" : `${h % 12 || 12} ${h < 12 ? "a. m." : "p. m."}`;
+
+/** Hora y minutos en dos listas. value va en horas con decimales (16.5 = 4:30 p. m.). */
+function TimePick({ name, value, close, onChange }: { name: string; value: number; close?: boolean; onChange: (v: number) => void }) {
+  // Para el cierre, las 0:xx se muestran como «12 a. m. (medianoche)» y sus minutos
+  const hour = close && Math.floor(value) === 0 ? 24 : Math.floor(value);
+  const min = Math.round((value - Math.floor(value)) * 60);
+  const pick = (h: number, m: number) => {
+    const v = h + m / 60;
+    onChange(v > 24 ? v - 24 : v);
+  };
+  return (
+    <span className="hm">
+      <select name={name} value={hour} onChange={(e) => pick(Number(e.target.value), min)}>
+        {Array.from({ length: 24 }, (_, i) => (close ? i + 1 : i)).map((h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
+      </select>
+      <select name={name.replace(/(\d+)$/, "m$1")} value={min} onChange={(e) => pick(hour, Number(e.target.value))} aria-label="Minutos">
+        {MINUTES.map((m) => <option key={m} value={m}>:{String(m).padStart(2, "0")}</option>)}
+      </select>
+    </span>
+  );
+}
 
 export function ScheduleFields({ initial }: { initial?: Shift[] }) {
   const [shifts, setShifts] = useState<Shift[]>(initial?.length ? initial : [{ days: "0123456", open: 8, close: 20 }]);
@@ -41,14 +64,10 @@ export function ScheduleFields({ initial }: { initial?: Shift[] }) {
             </div>
             <div className="two">
               <label>Abre
-                <select name={`open${i}`} value={s.open} onChange={(e) => set(i, "open", Number(e.target.value))}>
-                  {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{optLabel(h)}</option>)}
-                </select>
+                <TimePick name={`open${i}`} value={s.open} onChange={(v) => set(i, "open", v)} />
               </label>
               <label>Cierra
-                <select name={`close${i}`} value={s.close} onChange={(e) => set(i, "close", Number(e.target.value))}>
-                  {Array.from({ length: 24 }, (_, h) => <option key={h + 1} value={h + 1}>{optLabel(h + 1)}</option>)}
-                </select>
+                <TimePick name={`close${i}`} value={s.close} close onChange={(v) => set(i, "close", v)} />
               </label>
             </div>
             {s.close % 24 === s.open ? (
