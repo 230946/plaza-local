@@ -20,6 +20,9 @@ model Business {
   address   String   @default("")
   /// Barrio del negocio (se pide al crear la página)
   barrio    String   @default("")
+  /// Punto exacto en el mapa que marcó el dueño (opcional). Si está, el botón de Google Maps abre este punto.
+  lat       Float?
+  lng       Float?
   instagram String   @default("")
   tiktok    String   @default("")
   facebook  String   @default("")

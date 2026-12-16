@@ -10,6 +10,7 @@ import { ProductEditor } from "./ProductEditor";
 import { Referrals } from "./Referrals";
 import { PhotoEditor } from "./PhotoEditor";
 import { MenuImport } from "./MenuImport";
+import { LocationPicker } from "./LocationPicker";
 import { menuReaderEnabled } from "@/lib/menuReader";
 import { keepFreePlan, lock, setAddress, setCategory, setInfo, setSchedule, setWebsite } from "./actions";
 import { ScheduleFields } from "@/components/ScheduleFields";
@@ -22,11 +23,11 @@ import { ensureReferralCode } from "@/lib/referrals";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel del dueño", robots: { index: false } };
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string; web?: string; dir?: string; hor?: string; gratis?: string; cat?: string; info?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string; web?: string; dir?: string; hor?: string; gratis?: string; cat?: string; info?: string; ubi?: string }> };
 
 export default async function AdminPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { nuevo, pagado, vida, canje, web, dir, hor, gratis, cat, info } = await searchParams;
+  const { nuevo, pagado, vida, canje, web, dir, hor, gratis, cat, info, ubi } = await searchParams;
   const b = await prisma.business.findUnique({
     where: { slug },
     include: {
@@ -296,6 +297,16 @@ export default async function AdminPage({ params, searchParams }: Props) {
         <button className="btn" type="submit">Guardar</button>
         <p className="small" style={{ margin: 0 }}>Sale en tu perfil y abre Google Maps. Si no tienes dirección exacta, escribe una referencia.</p>
       </form>
+
+      <h3 id="ubicacion" style={{ scrollMarginTop: 90 }}>Ubicación exacta en el mapa</h3>
+      {ubi === "ok" && <div className="ok-box">Listo: el botón «Google Maps» de tu página ahora lleva a este punto.</div>}
+      {ubi === "quitada" && <div className="ok-box">Quitamos el punto. Google Maps buscará por tu dirección.</div>}
+      {ubi && !["ok", "quitada"].includes(ubi) && (
+        <p className="err" role="alert">
+          {ubi === "lejos" ? "Ese punto queda lejos de Girardot, Flandes, Ricaurte y Melgar. Revisa que sea tu negocio." : ubi === "nolee" ? "No pudimos leer ese enlace. En Google Maps toca tu negocio → «Compartir» → «Copiar vínculo», o pega las coordenadas (ej. 4.2961, -74.8132)." : "Pega el enlace de Google Maps o usa tu ubicación."}
+        </p>
+      )}
+      <LocationPicker slug={b.slug} lat={b.lat} lng={b.lng} />
 
       <h3 id="horario" style={{ scrollMarginTop: 90 }}>Horario y domicilios</h3>
       {hor === "ok" && <div className="ok-box">Listo: guardamos tu horario y domicilios.</div>}

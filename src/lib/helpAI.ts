@@ -55,7 +55,7 @@ Si no tiene portada, se arma una con el nombre y el color de la categoría. Foto
 
 # El panel del dueño
 Se entra desde la página del negocio tocando «Soy el dueño» y escribiendo el PIN (o agregando /admin al final de la dirección de su página). La sesión dura 2 horas.
-Ahí puede: ver su plan y días de prueba, pagar o «Seguir con el plan Gratis»; ver visitas, pedidos por WhatsApp y lo más pedido; descargar el afiche con su código QR listo para imprimir; publicar eventos o promociones en «Vida local»; ver su código para invitar y canjear puntos; cambiar logo, portada y fotos; cambiar categoría, barrio y dirección; cambiar horario y domicilios; editar el menú (precios, agotados con la casilla «Disponible», productos nuevos).
+Ahí puede: ver su plan y días de prueba, pagar o «Seguir con el plan Gratis»; ver visitas, pedidos por WhatsApp y lo más pedido; descargar el afiche con su código QR listo para imprimir; publicar eventos o promociones en «Vida local»; ver su código para invitar y canjear puntos; cambiar logo, portada y fotos; cambiar categoría, barrio y dirección; marcar la ubicación exacta en el mapa («Ubicación exacta en el mapa»: con el botón «Estoy en mi negocio: usar mi ubicación» o pegando el enlace de Google Maps), para que el botón «Google Maps» de su página lleve justo a su puerta; cambiar horario y domicilios; editar el menú (precios, agotados con la casilla «Disponible», productos nuevos).
 
 # Planes
 ${PLANS.map((p) => `- ${p.name}: ${p.price} ${p.period}${p.extra ? ` (${p.extra})` : ""}. ${p.features.join("; ")}.`).join("\n")}

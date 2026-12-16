@@ -6,6 +6,7 @@ import { Cover, Logo } from "@/components/Cover";
 import { FavButton } from "@/components/FavButton";
 import { Icon } from "@/components/Icons";
 import { addRecent } from "@/lib/mine";
+import { mapsUrl } from "@/lib/location";
 import { cop, shortWebsite, waNumber } from "@/lib/format";
 import { isOpenNow, scheduleLines, todayLabel, tomorrowNotice } from "@/lib/schedule";
 import { categoryLabel } from "@/lib/constants";
@@ -16,7 +17,7 @@ export type ProfileProduct = {
 
 export type ProfileData = {
   slug: string; name: string; slogan: string; about: string; category: string; zone: string; color: string;
-  coverUrl: string | null; logoUrl: string | null; whatsapp: string; address: string; barrio: string; instagram: string;
+  coverUrl: string | null; logoUrl: string | null; whatsapp: string; address: string; barrio: string; lat: number | null; lng: number | null; instagram: string;
   tiktok: string; facebook: string; website: string; openHour: number; closeHour: number; openDays: string; schedule: string; holidayMode: string; restShift: boolean; delivery: boolean;
   products: ProfileProduct[]; gallery: string[];
 };
@@ -88,7 +89,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
   const zoneInAddress = b.address.toLowerCase().includes(b.zone.toLowerCase());
   const place = [b.address, b.barrio && `Barrio ${b.barrio}`, !zoneInAddress && b.zone].filter(Boolean).join(" · ");
   const links = {
-    maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.address, b.barrio, !zoneInAddress && b.zone, "Colombia"].filter(Boolean).join(", "))}`,
+    maps: mapsUrl(b),
     ig: `https://instagram.com/${encodeURIComponent(b.instagram)}`,
     tt: `https://www.tiktok.com/@${encodeURIComponent(b.tiktok)}`,
     fb: `https://facebook.com/${encodeURIComponent(b.facebook)}`,
@@ -116,7 +117,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
       <div className="acts">
         <a className="act" href={hello} target="_blank" rel="noopener noreferrer"><Icon name="wa" />WhatsApp</a>
         <a className="act" href={`tel:+${wa}`}><Icon name="tel" />Llamar</a>
-        {(b.address || b.barrio) && <a className="act" href={links.maps} target="_blank" rel="noopener noreferrer"><Icon name="map" />Google Maps</a>}
+        {(b.address || b.barrio || b.lat != null) && <a className="act" href={links.maps} target="_blank" rel="noopener noreferrer"><Icon name="map" />Google Maps</a>}
         {b.instagram && <a className="act" href={links.ig} target="_blank" rel="noopener noreferrer"><Icon name="ig" />Instagram</a>}
         {b.tiktok && <a className="act" href={links.tt} target="_blank" rel="noopener noreferrer"><Icon name="tt" />TikTok</a>}
         {b.facebook && <a className="act" href={links.fb} target="_blank" rel="noopener noreferrer"><Icon name="fb" />Facebook</a>}

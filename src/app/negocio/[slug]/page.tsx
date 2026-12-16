@@ -48,7 +48,7 @@ export default async function BusinessPage({ params }: Params) {
     <ProfileView
       b={{
         slug: b.slug, name: b.name, slogan: b.slogan, about: b.about, category: b.category, zone: b.zone,
-        color: b.color, coverUrl: b.coverUrl, logoUrl: b.logoUrl, whatsapp: b.whatsapp, address: b.address, barrio: b.barrio,
+        color: b.color, coverUrl: b.coverUrl, logoUrl: b.logoUrl, whatsapp: b.whatsapp, address: b.address, barrio: b.barrio, lat: b.lat, lng: b.lng,
         // Las redes se muestran desde el plan Plus (en el plan Gratis quedan guardadas, sin mostrarse)
         instagram: limits.social ? b.instagram : "", tiktok: limits.social ? b.tiktok : "", facebook: limits.social ? b.facebook : "", website: limits.social ? b.website : "", openHour: b.openHour, closeHour: b.closeHour, openDays: b.openDays, schedule: b.schedule, holidayMode: b.holidayMode, restShift: b.restShift,
         delivery: b.delivery,

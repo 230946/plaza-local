@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { checkPin, grantOwner, isOwner, revokeOwner } from "@/lib/auth";
 import { cleanHandle, cleanWebsite, onlyDigits, slugify } from "@/lib/format";
 import { readScheduleForm } from "@/lib/schedule";
+import { coordsFromShortLink, inRegion, parseCoords } from "@/lib/location";
 import { fromLocalInput } from "@/lib/posts";
 import { saveImage } from "@/lib/uploads";
 import { redirect } from "next/navigation";
@@ -314,6 +315,28 @@ export async function setAddress(slug: string, fd: FormData) {
   await prisma.business.update({ where: { id }, data: { barrio, address } });
   refresh(slug);
   redirect(`/negocio/${slug}/admin?dir=ok#direccion`);
+}
+
+// ---- Punto exacto en el mapa (todos los planes) ----
+// Llega como lat/lng (botón «usar mi ubicación») o como texto: coordenadas o un enlace de Google Maps, largo o corto.
+
+export async function setLocation(slug: string, fd: FormData) {
+  const id = await ownBusiness(slug);
+  const back = (code: string) => redirect(`/negocio/${slug}/admin?ubi=${code}#ubicacion`);
+  if (fd.get("remove") === "1") {
+    await prisma.business.update({ where: { id }, data: { lat: null, lng: null } });
+    refresh(slug);
+    back("quitada");
+  }
+  const text = String(fd.get("link") ?? "").trim().slice(0, 500);
+  const lat = Number(fd.get("lat")), lng = Number(fd.get("lng"));
+  const point =
+    fd.get("lat") && Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : text ? parseCoords(text) ?? (await coordsFromShortLink(text)) : null;
+  if (!point) back(text ? "nolee" : "falta");
+  if (!inRegion(point!.lat, point!.lng)) back("lejos");
+  await prisma.business.update({ where: { id }, data: { lat: Math.round(point!.lat * 1e6) / 1e6, lng: Math.round(point!.lng * 1e6) / 1e6 } });
+  refresh(slug);
+  back("ok");
 }
 
 // ---- Datos del negocio: nombre, municipio, WhatsApp, textos y redes (todos los planes) ----
