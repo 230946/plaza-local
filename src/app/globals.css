@@ -722,3 +722,19 @@ fieldset[hidden] { display: none; }
 .menu-cta:active { transform: scale(.98); }
 /* En celular las pestañas van en tres columnas: el número del menú ya se ve en el botón grande */
 @media (max-width: 600px) { .tabs { grid-template-columns: 1.35fr 1fr 1fr; } .tabs .tab-count { display: none; } }
+
+/* Recorrido guiado (GuideTour): burbuja azul que señala cada sección */
+.tour-spot { position: fixed; z-index: 60; border-radius: 14px; box-shadow: 0 0 0 4px #2f7fe0, 0 0 0 9999px rgb(8 18 28 / .45); pointer-events: none; transition: all .25s; }
+.tour-bubble { position: fixed; z-index: 61; background: #1f6fd0; color: #fff; border-radius: 14px; padding: 16px 18px 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .3); outline: none; }
+.tour-bubble b { display: block; font-size: 17px; padding-right: 26px; }
+.tour-bubble p { margin: 6px 0 12px; font-size: 15px; line-height: 1.45; }
+.tour-bubble::before { content: ""; position: absolute; left: calc(var(--ax) - 9px); width: 18px; height: 18px; background: #1f6fd0; transform: rotate(45deg); }
+.tour-bubble.down::before { top: -8px; }
+.tour-bubble.up::before { bottom: -8px; }
+.tour-x { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border: 0; border-radius: 99px; background: transparent; color: #fff; font-size: 16px; cursor: pointer; }
+.tour-x:hover { background: rgb(255 255 255 / .15); }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; opacity: .95; }
+.tour-btn { min-height: 38px; padding: 0 14px; border-radius: 10px; border: 0; background: #fff; color: #1f6fd0; font-weight: 800; cursor: pointer; }
+.tour-btn.ghost { background: transparent; color: #fff; border: 1.5px solid rgb(255 255 255 / .6); }
+.tour-replay { white-space: nowrap; }
+.head-acts .btn { white-space: nowrap; }

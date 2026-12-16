@@ -17,10 +17,11 @@ import { Referrals } from "./Referrals";
 import { PhotoEditor } from "./PhotoEditor";
 import { MenuImport } from "./MenuImport";
 import { LocationPicker } from "./LocationPicker";
+import { GuideTour, type TourStep } from "@/components/GuideTour";
 import { menuReaderEnabled } from "@/lib/menuReader";
 import { keepFreePlan, lock, setAddress, setCategory, setInfo, setSchedule, setWebsite } from "./actions";
 import { ScheduleFields } from "@/components/ScheduleFields";
-import { HelpLink, HelpNudge } from "@/components/HelpLinks";
+import { HelpLink } from "@/components/HelpLinks";
 import { shiftsOf } from "@/lib/schedule";
 import { CATEGORIES, ZONES, effectivePlan, limitsOf, PLAN_LIMITS, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
 import { colombiaDay } from "@/lib/format";
@@ -30,6 +31,21 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel del dueño", robots: { index: false } };
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ nuevo?: string; pagado?: string; vida?: string; canje?: string; web?: string; dir?: string; hor?: string; gratis?: string; cat?: string; info?: string; ubi?: string }> };
+
+/** Recorrido guiado del panel: sale solo la primera vez; «Ver recorrido» lo repite. Los pasos sin su sección en pantalla se saltan. */
+const PANEL_TOUR: TourStep[] = [
+  { sel: "#ver-pagina", title: "Tu página", text: "Así te ven tus clientes. Ábrela cuando quieras para revisar cómo quedó." },
+  { sel: "#plan", title: "Tu plan", text: "Aquí ves tu plan y los días de prueba que te quedan. Desde aquí lo activas o lo mejoras." },
+  { sel: "#numeros", title: "Tus números", text: "Cuántas personas visitan tu página y cuántos pedidos te llegan por WhatsApp." },
+  { sel: "#qr", title: "Tu código QR", text: "Descarga el afiche con tu QR, imprímelo y pégalo en tu local: tus clientes lo escanean y ven tu menú." },
+  { sel: "#vida", title: "Promociones y eventos", text: "Publica tus promociones y eventos. Salen en «Vida local» de tu municipio." },
+  { sel: "#datos", title: "Datos del negocio", text: "Cambia el nombre, el WhatsApp, la descripción y tus redes sociales." },
+  { sel: "#fotos", title: "Fotos", text: "Sube tu logo, tu portada y fotos de tus productos. Una buena foto vende más." },
+  { sel: "#ubicacion", title: "Ubicación en el mapa", text: "Marca el punto exacto de tu local para que el botón de Google Maps lleve justo a tu puerta." },
+  { sel: "#horario", title: "Horario y domicilios", text: "Tus días y horas, qué haces en los festivos y si haces domicilios. Con esto sale «Abierto ahora»." },
+  { sel: "#menu", title: "Tu menú", text: "Cambia precios, marca un producto agotado quitando «Disponible» y agrega productos nuevos." },
+  { sel: ".sup-fab", title: "¿Tienes dudas?", text: "Toca «Pregúntame» cuando quieras: te responde al instante cómo hacer cualquier cosa." },
+];
 
 export default async function AdminPage({ params, searchParams }: Props) {
   const { slug } = await params;
@@ -53,7 +69,8 @@ export default async function AdminPage({ params, searchParams }: Props) {
         <h1 style={{ fontSize: 32, fontWeight: 800 }}>{b.name}</h1>
       </div>
       <div className="head-acts">
-        <Link className="btn ghost" href={`/negocio/${b.slug}`}>Ver mi página</Link>
+        <Link className="btn ghost" id="ver-pagina" href={`/negocio/${b.slug}`}>Ver mi página</Link>
+        {owner && <GuideTour steps={PANEL_TOUR} storageKey="pl_tour_panel" replayLabel="🧭 Recorrido" />}
         {owner && (
           <form action={lock.bind(null, b.slug)}>
             <button className="btn ghost" type="submit" title="Cerrar el panel en este dispositivo">Salir</button>
@@ -113,7 +130,6 @@ export default async function AdminPage({ params, searchParams }: Props) {
     <main className="tb">
       {header(true)}
       {nuevo && <div className="ok-box">¡Tu página está publicada! Desde aquí puedes editar tu menú y ver tu plan.</div>}
-      {nuevo && <HelpNudge id="panel-nuevo" text="¡Bienvenido a tu panel! Pregúntame cómo descargar tu afiche con QR o marcar un producto agotado." />}
       {pagado && paid && (
         <div className="ok-box">
           ¡Pago recibido! Tu plan <b>{planName(now)}</b> está activo{b.planUntil ? ` hasta el ${fecha(b.planUntil)}` : ""}.
@@ -127,7 +143,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
         </div>
       )}
 
-      <div className="box planbox">
+      <div className="box planbox" id="plan">
         <div>
           <span className="small">Tu plan</span>
           <h3 style={{ margin: 0 }}>{daysLeft > 0 ? "Plus · prueba gratis" : planName(now)}</h3>
@@ -176,7 +192,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      <h3>Tus números</h3>
+      <h3 id="numeros">Tus números</h3>
       {/* Las visitas se ven en todos los planes: es lo que le muestra al comerciante que la página le sirve */}
       <div className="kp">
         <div><b>{weekViews.toLocaleString("es-CO")}</b><span>visitas en los últimos 7 días</span></div>
@@ -208,7 +224,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
       </div>
       </>) : unlock("Los pedidos con carrito y los productos más pedidos")}
 
-      <h3>Tu código QR</h3>
+      <h3 id="qr">Tu código QR</h3>
       {limits.qr && qr ? (
       <div className="box qrbox">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -339,7 +355,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
         unlock("El enlace a tu página web")
       )}
 
-      <h3>Editar menú</h3>
+      <h3 id="menu">Editar menú</h3>
       {menuReaderEnabled() && <MenuImport slug={b.slug} />}
       <ProductEditor
         slug={b.slug}
