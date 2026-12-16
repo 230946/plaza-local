@@ -26,7 +26,8 @@ export type ProfileData = {
 export type ProfileFeatures = { cart: boolean; sections: boolean };
 
 export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl: string; features: ProfileFeatures }) {
-  const [tab, setTab] = useState<"info" | "menu">("info");
+  // Se abre en el menú: casi todos entran a ver qué venden y a pedir. Sin productos, en la información.
+  const [tab, setTab] = useState<"info" | "menu">(b.products.length ? "menu" : "info");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState("");
   const [toast, setToast] = useState("");
@@ -114,6 +115,21 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
         <FavButton slug={b.slug} name={b.name} big />
       </div>
 
+      {b.products.length > 0 && (
+        <div className="menu-cta-wrap">
+          <button
+            type="button"
+            className="menu-cta"
+            onClick={() => {
+              setTab("menu");
+              document.getElementById("carta")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
+            🛒 {features.cart ? "Ver menú y pedir" : "Ver productos"} <span className="tab-count">{b.products.length}</span>
+          </button>
+        </div>
+      )}
+
       <div className="acts">
         <a className="act" href={hello} target="_blank" rel="noopener noreferrer"><Icon name="wa" />WhatsApp</a>
         <a className="act" href={`tel:+${wa}`}><Icon name="tel" />Llamar</a>
@@ -125,9 +141,12 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
         <button className="act" type="button" onClick={share}><Icon name="share" />Compartir</button>
       </div>
 
-      <div className="tabs" role="tablist">
+      <div className="tabs" role="tablist" id="carta">
+        <button type="button" role="tab" className="tab-menu" aria-selected={tab === "menu"} onClick={() => setTab("menu")}>
+          🛒 {features.cart ? "Menú y pedido" : "Productos"}
+          {b.products.length > 0 && <span className="tab-count">{b.products.length}</span>}
+        </button>
         <button type="button" role="tab" aria-selected={tab === "info"} onClick={() => setTab("info")}>Información</button>
-        <button type="button" role="tab" aria-selected={tab === "menu"} onClick={() => setTab("menu")}>{features.cart ? "Menú y pedido" : "Productos"}</button>
         <Link href={`/negocio/${b.slug}/admin`}>Soy el dueño</Link>
       </div>
 

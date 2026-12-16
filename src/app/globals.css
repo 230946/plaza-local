@@ -704,3 +704,15 @@ fieldset[hidden] { display: none; }
 .hm { display: flex; gap: 6px; }
 .hm select:first-child { flex: 1; min-width: 0; }
 .hm select:last-child { width: 78px; flex: none; }
+
+/* Pestaña del menú: la principal del perfil. Sin seleccionar, igual resalta con el color de acción. */
+.tabs .tab-menu { gap: 8px; }
+.tabs .tab-menu[aria-selected="false"] { border-color: var(--coral); color: var(--err); }
+.tab-count { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; display: inline-grid; place-items: center; font-size: 13px; background: #10212d; color: #fff; }
+#carta { scroll-margin-top: 58px; }
+/* Botón grande para ir al menú, arriba de WhatsApp: es lo primero que busca el cliente */
+.menu-cta-wrap { padding: 18px max(5vw, 16px) 0; }
+.menu-cta { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; background: var(--sun); color: #10212d; font-weight: 800; font-size: 17px; box-shadow: 0 4px 14px rgb(0 0 0 / .1); cursor: pointer; }
+.menu-cta:active { transform: scale(.98); }
+/* En celular las pestañas van en tres columnas: el número del menú ya se ve en el botón grande */
+@media (max-width: 600px) { .tabs { grid-template-columns: 1.35fr 1fr 1fr; } .tabs .tab-count { display: none; } }
