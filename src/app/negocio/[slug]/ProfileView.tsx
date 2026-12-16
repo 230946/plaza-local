@@ -94,7 +94,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
 
   // La dirección vieja a veces ya trae el municipio («Cra 10 # 16-24, Girardot»): no repetirlo
   const zoneInAddress = b.address.toLowerCase().includes(b.zone.toLowerCase());
-  const place = [b.address, b.barrio && `Barrio ${b.barrio}`, !zoneInAddress && b.zone].filter(Boolean).join(" · ");
+  const place = [b.address, b.barrio && `Barrio ${b.barrio.replace(/^barrio\s+/i, "")}`, !zoneInAddress && b.zone].filter(Boolean).join(" · ");
   const links = {
     maps: mapsUrl(b),
     ig: `https://instagram.com/${encodeURIComponent(b.instagram)}`,
@@ -113,7 +113,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
           <h1>{b.name}</h1>
           <p>{b.slogan}</p>
           <p className="small">
-            📍 {b.barrio ? `${b.barrio}, ${b.zone}` : b.zone} · {todayLabel(b)} ·{" "}
+            📍 {place || b.zone} · {todayLabel(b)} ·{" "}
             {b.delivery ? "🛵 Domicilios" : "Recoger en tienda"}
           </p>
           {tomorrowNotice(b) && <p className="small" style={{ margin: 0 }}>📅 {tomorrowNotice(b)}</p>}
