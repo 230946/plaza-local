@@ -202,9 +202,11 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
               </div>
             )) : <p className="small" style={{ margin: 0 }}>Aún no has agregado productos.</p>}
           </div>
-          {plan === "vitrina" && products.length > (VITRINA.maxProducts ?? Infinity) && (
-            <p className="small" style={{ margin: 0 }}>
-              Al terminar la prueba, el plan Gratis muestra los primeros {VITRINA.maxProducts}. Los demás quedan guardados y vuelven a verse con Plus.
+          {products.length > (VITRINA.maxProducts ?? Infinity) && (
+            <p className="small warn-note" role="note">
+              ⚠️ Tienes {products.length} productos. Los primeros {TRIAL_DAYS} días (prueba de Plus) se ven todos. Pasados los {TRIAL_DAYS} días,
+              {plan === "vitrina" ? " con el plan Gratis" : " si no has pagado tu plan, pasas al plan Gratis y"} <b>solo quedan activos los primeros {VITRINA.maxProducts}</b>;
+              los otros {products.length - (VITRINA.maxProducts ?? 0)} quedan guardados y se activan al activar el plan Plus o Premium.
             </p>
           )}
           <input type="hidden" name="products" value={JSON.stringify(products)} />

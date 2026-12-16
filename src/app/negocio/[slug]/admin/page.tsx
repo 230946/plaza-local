@@ -22,7 +22,7 @@ import { keepFreePlan, lock, setAddress, setCategory, setInfo, setSchedule, setW
 import { ScheduleFields } from "@/components/ScheduleFields";
 import { HelpLink, HelpNudge } from "@/components/HelpLinks";
 import { shiftsOf } from "@/lib/schedule";
-import { CATEGORIES, ZONES, effectivePlan, limitsOf, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
+import { CATEGORIES, ZONES, effectivePlan, limitsOf, PLAN_LIMITS, planExpired, PLANS, planName, trialDaysLeft } from "@/lib/constants";
 import { colombiaDay } from "@/lib/format";
 import { ensureReferralCode } from "@/lib/referrals";
 
@@ -344,6 +344,9 @@ export default async function AdminPage({ params, searchParams }: Props) {
       <ProductEditor
         slug={b.slug}
         maxVisible={limits.maxProducts}
+        // En prueba sin plan pagado: avisar qué productos se ocultan cuando vuelva al plan Gratis
+        trial={daysLeft > 0 && b.plan === "vitrina" ? { daysLeft, freeMax: PLAN_LIMITS.vitrina.maxProducts ?? Infinity } : null}
+        upgradeHref={upgrades.length ? pay(upgrades[0].id) : null}
         products={b.products.map((p) => ({ id: p.id, name: p.name, price: p.price, section: p.section, description: p.description, available: p.available }))}
       />
 
