@@ -7,6 +7,7 @@ import { clientZone, isZone } from "@/lib/zone";
 import { PostCard } from "@/components/PostCard";
 import { isOpenNow } from "@/lib/schedule";
 import { seasonOn } from "@/lib/temporada";
+import { matches, parseQuery, tokensOf } from "@/lib/search";
 import { BusinessCard, type CardData } from "@/components/BusinessCard";
 import { ChipRow } from "@/components/ChipRow";
 import { MyPlaza } from "@/components/MyPlaza";
@@ -75,22 +76,30 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
     // «Otros sitios de interés» también recoge los negocios cuya categoría ya no está en la lista
     ...(cat === OTHER_CATEGORY ? { AND: [{ OR: [{ category: cat }, { category: { notIn: [...CATEGORIES] } }] }] } : cat ? { category: cat } : {}),
     ...(zona ? { zone: zona } : {}),
-    ...(q
-      ? {
-          OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { slogan: { contains: q, mode: "insensitive" } },
-            { category: { contains: q, mode: "insensitive" } },
-            { barrio: { contains: q, mode: "insensitive" } },
-            { products: { some: { name: { contains: q, mode: "insensitive" } } } },
-          ],
-        }
-      : {}),
   };
+  // La palabra buscada se revisa aquí y no en la base de datos: sin tildes, singular o plural y sinónimos (ver lib/search)
+  const terms = q ? parseQuery(q) : [];
 
   const now = new Date();
   const [rows, allRows, productCount, vida] = await Promise.all([
-    prisma.business.findMany({ where, orderBy: { createdAt: "desc" }, select, take: 120 }),
+    terms.length
+      ? prisma.business
+          .findMany({
+            where,
+            orderBy: { createdAt: "desc" },
+            select: { ...select, about: true, barrio: true, products: { where: { available: true }, select: { name: true, description: true, section: true } } },
+            take: 1000,
+          })
+          .then((found) =>
+            found
+              .filter((b) =>
+                matches(terms, tokensOf(b.name, b.slogan, b.about, b.category, categoryLabel(b.category), b.barrio, ...b.products.flatMap((p) => [p.name, p.description, p.section]))),
+              )
+              .slice(0, 120)
+              // eslint-disable-next-line @typescript-eslint/no-unused-vars
+              .map(({ about, barrio, products, ...b }) => b),
+          )
+      : prisma.business.findMany({ where, orderBy: { createdAt: "desc" }, select, take: 120 }),
     prisma.business.findMany({ where: { active: true }, orderBy: { createdAt: "desc" }, select, take: 200 }),
     prisma.product.count({ where: { available: true, business: { active: true, ...(zona ? { zone: zona } : {}) } } }),
     prisma.post.findMany({
