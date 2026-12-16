@@ -738,3 +738,11 @@ fieldset[hidden] { display: none; }
 .tour-btn.ghost { background: transparent; color: #fff; border: 1.5px solid rgb(255 255 255 / .6); }
 .tour-replay { white-space: nowrap; }
 .head-acts .btn { white-space: nowrap; }
+
+/* Modo claro / oscuro elegido con el botón ☀️/🌙 (sin elección, sigue al celular) */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+.theme-toggle { width: 40px; height: 40px; flex: none; display: inline-grid; place-items: center; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--heroink) 25%, transparent); background: transparent; font-size: 18px; line-height: 1; }
+.theme-toggle:hover { background: color-mix(in srgb, var(--heroink) 10%, transparent); }
+/* Celulares angostos: «Vida local» queda solo con la palmera para que quepan Explorar y el botón de modo */
+@media (max-width: 420px) { .vida-txt { display: none; } .theme-toggle { width: 36px; height: 36px; font-size: 16px; } }

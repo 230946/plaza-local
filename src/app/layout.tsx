@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import Link from "next/link";
 import { HeaderNav } from "@/components/HeaderNav";
+import { THEME_SCRIPT } from "@/components/ThemeToggle";
 import { SupportChat } from "@/components/SupportChat";
 import "./globals.css";
 
@@ -20,7 +21,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={archivo.variable}>
+    // suppressHydrationWarning: el modo claro/oscuro elegido se pone en <html> antes de que cargue React
+    <html lang="es" className={archivo.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <header className="site-header">
           <div className="in">

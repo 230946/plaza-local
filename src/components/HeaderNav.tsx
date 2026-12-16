@@ -8,6 +8,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "./ThemeToggle";
 
 /** Páginas del comerciante: planes, crear página y su panel. */
 const isOwnerPanel = (p: string) => /^\/negocio\/[^/]+\/admin/.test(p);
@@ -22,15 +23,17 @@ export function HeaderNav() {
       <nav>
         <Link className="l" href="/admin/vida">Publicaciones</Link>
         <Link className="btn dark" href="/">Ver la plaza</Link>
-      </nav>
+        <ThemeToggle />
+    </nav>
     );
   }
   if (!isMerchantPage(path)) {
     return (
       <nav>
-        <Link className="l vida-l" href="/vida">🌴 Vida local</Link>
+        <Link className="l vida-l" href="/vida" aria-label="Vida local">🌴 <span className="vida-txt">Vida local</span></Link>
         <Link className="btn dark" href="/#explorar">Explorar</Link>
-      </nav>
+        <ThemeToggle />
+    </nav>
     );
   }
   return (
@@ -38,6 +41,7 @@ export function HeaderNav() {
       <Link className="l" href="/#explorar">Ver la plaza</Link>
       <Link className="l" href="/comerciantes#planes">Planes</Link>
       {!isOwnerPanel(path) && <Link className="btn dark" href="/crear">Crea tu página</Link>}
+      <ThemeToggle />
     </nav>
   );
 }
