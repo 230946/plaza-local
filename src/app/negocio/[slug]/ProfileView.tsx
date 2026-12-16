@@ -7,7 +7,7 @@ import { FavButton } from "@/components/FavButton";
 import { Icon } from "@/components/Icons";
 import { addRecent } from "@/lib/mine";
 import { cop, shortWebsite, waNumber } from "@/lib/format";
-import { isOpenNow, scheduleLines, todayLabel } from "@/lib/schedule";
+import { isOpenNow, scheduleLines, todayLabel, tomorrowNotice } from "@/lib/schedule";
 import { categoryLabel } from "@/lib/constants";
 
 export type ProfileProduct = {
@@ -17,7 +17,7 @@ export type ProfileProduct = {
 export type ProfileData = {
   slug: string; name: string; slogan: string; about: string; category: string; zone: string; color: string;
   coverUrl: string | null; logoUrl: string | null; whatsapp: string; address: string; barrio: string; instagram: string;
-  tiktok: string; facebook: string; website: string; openHour: number; closeHour: number; openDays: string; schedule: string; delivery: boolean;
+  tiktok: string; facebook: string; website: string; openHour: number; closeHour: number; openDays: string; schedule: string; holidayMode: string; restShift: boolean; delivery: boolean;
   products: ProfileProduct[]; gallery: string[];
 };
 
@@ -108,6 +108,7 @@ export function ProfileView({ b, siteUrl, features }: { b: ProfileData; siteUrl:
             📍 {b.barrio ? `${b.barrio}, ${b.zone}` : b.zone} · {todayLabel(b)} ·{" "}
             {b.delivery ? "🛵 Domicilios" : "Recoger en tienda"}
           </p>
+          {tomorrowNotice(b) && <p className="small" style={{ margin: 0 }}>📅 {tomorrowNotice(b)}</p>}
         </div>
         <FavButton slug={b.slug} name={b.name} big />
       </div>

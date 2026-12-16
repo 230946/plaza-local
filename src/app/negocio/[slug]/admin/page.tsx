@@ -301,8 +301,8 @@ export default async function AdminPage({ params, searchParams }: Props) {
       {hor === "ok" && <div className="ok-box">Listo: guardamos tu horario y domicilios.</div>}
       {hor && hor !== "ok" && <p className="err" role="alert">{hor.slice(0, 120)}</p>}
       {hor && hor !== "ok" && <HelpLink faq="turnos" />}
-      <form className="box f" action={setSchedule.bind(null, b.slug)} key={`${b.schedule}-${b.openDays}-${b.openHour}-${b.closeHour}-${b.delivery}`}>
-        <ScheduleFields initial={shiftsOf(b)} />
+      <form className="box f" action={setSchedule.bind(null, b.slug)} key={`${b.schedule}-${b.openDays}-${b.openHour}-${b.closeHour}-${b.delivery}-${b.holidayMode}-${b.restShift}`}>
+        <ScheduleFields initial={shiftsOf(b)} holidayMode={b.holidayMode} restShift={b.restShift} />
         <label className="chk"><input type="checkbox" name="delivery" defaultChecked={b.delivery} /> Hago domicilios</label>
         <button className="btn" type="submit">Guardar</button>
       </form>

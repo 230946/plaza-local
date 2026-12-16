@@ -1,4 +1,5 @@
-import { ALL_DAYS, cleanDays, colombiaWeekday, daysLabel, isOpen } from "./format";
+import { ALL_DAYS, cleanDays, colombiaDay, colombiaHour, daysLabel } from "./format";
+import { holidays } from "./temporada";
 
 /**
  * Horario por turnos: cada turno tiene sus días y sus horas (por ejemplo, lunes a viernes de 8 a 18 y fines de semana de 9 a 14).
@@ -7,7 +8,21 @@ import { ALL_DAYS, cleanDays, colombiaWeekday, daysLabel, isOpen } from "./forma
  * open va de 0 a 23.75; close va de 0.25 a 24 (24 = medianoche). Si close no es mayor que open, el turno termina al día siguiente.
  */
 export type Shift = { days: string; open: number; close: number };
-type WithHours = { schedule?: string | null; openDays: string; openHour: number; closeHour: number };
+type WithHours = {
+  schedule?: string | null; openDays: string; openHour: number; closeHour: number;
+  /** Festivos: normal | domingo | cerrado. Sin dato = normal. */
+  holidayMode?: string | null;
+  /** Si el día de descanso cae en festivo, abre ese día y descansa el siguiente. */
+  restShift?: boolean | null;
+};
+
+export const HOLIDAY_MODES = [
+  { id: "normal", label: "Abro normal, como cualquier día" },
+  { id: "domingo", label: "Abro con el horario del domingo" },
+  { id: "cerrado", label: "No abro en festivos" },
+] as const;
+export type HolidayMode = (typeof HOLIDAY_MODES)[number]["id"];
+export const isHolidayMode = (v: unknown): v is HolidayMode => HOLIDAY_MODES.some((m) => m.id === v);
 
 export const MAX_SHIFTS = 3;
 
@@ -32,8 +47,57 @@ export function shiftsOf(b: WithHours): Shift[] {
   return [{ days: b.openDays || ALL_DAYS, open: b.openHour, close: b.closeHour }];
 }
 
-export const isOpenNow = (b: WithHours, date = new Date()) =>
-  shiftsOf(b).some((s) => isOpen(s.open, s.close, s.days, date));
+// ---- Festivos y descanso corrido ----
+
+const holidayCache = new Map<number, Map<number, string>>();
+/** Nombre del festivo de Colombia en esa fecha (medianoche UTC, como colombiaDay) o null. */
+export function holidayName(d: Date): string | null {
+  const y = d.getUTCFullYear();
+  let m = holidayCache.get(y);
+  if (!m) holidayCache.set(y, (m = new Map(holidays(y).map((h) => [h.date.getTime(), h.name]))));
+  return m.get(d.getTime()) ?? null;
+}
+
+const DAY_MS = 86_400_000;
+type Hours = Pick<Shift, "open" | "close">;
+/** Por qué un día no abre aunque normalmente sí: festivo cerrado o descanso corrido. */
+export type DayInfo = { hours: Hours[]; holiday: string | null; movedRest: boolean };
+
+/** Turnos de la semana para ese día (0 = domingo), sin tener en cuenta festivos. */
+const weekHours = (shifts: Shift[], wd: number) => shifts.filter((s) => s.days.includes(String(wd)));
+
+/**
+ * Horas que abre en una fecha (medianoche UTC del día en Colombia), teniendo en cuenta festivos y el descanso corrido:
+ * - En un festivo: «cerrado» no abre; «domingo» usa el horario del domingo; «normal» el de ese día de la semana.
+ * - Con descanso corrido, si el festivo cae en su día de descanso abre ese día (con el horario del día siguiente,
+ *   o el del domingo si eligió «domingo») y descansa el día siguiente.
+ */
+export function dayInfo(b: WithHours, d: Date): DayInfo {
+  const shifts = shiftsOf(b);
+  const mode = isHolidayMode(b.holidayMode) ? b.holidayMode : "normal";
+  const wd = d.getUTCDay();
+  const holiday = holidayName(d);
+  if (holiday) {
+    if (mode === "cerrado") return { hours: [], holiday, movedRest: false };
+    let hours = weekHours(shifts, mode === "domingo" ? 0 : wd);
+    if (!hours.length && b.restShift && mode === "normal") hours = weekHours(shifts, (wd + 1) % 7);
+    return { hours, holiday, movedRest: false };
+  }
+  // ¿Ayer fue festivo en su día de descanso y abrió? Entonces hoy descansa.
+  const y = new Date(d.getTime() - DAY_MS);
+  if (b.restShift && mode !== "cerrado" && holidayName(y) && !weekHours(shifts, y.getUTCDay()).length && dayInfo(b, y).hours.length)
+    return { hours: [], holiday: null, movedRest: true };
+  return { hours: weekHours(shifts, wd), holiday: null, movedRest: false };
+}
+
+/** ¿Está abierto ahora? Cuenta los turnos de hoy y los de ayer que pasan de medianoche. */
+export function isOpenNow(b: WithHours, date = new Date()) {
+  const t = colombiaHour(date);
+  const today = colombiaDay(0, date);
+  const overnight = (h: Hours) => h.close <= h.open;
+  if (dayInfo(b, today).hours.some((h) => t >= h.open && (overnight(h) || t < h.close))) return true;
+  return dayInfo(b, colombiaDay(1, date)).hours.some((h) => overnight(h) && t < h.close);
+}
 
 /** "9:00 a. m.", "12:00 m." (mediodía), "4:00 p. m.", "12:00 a. m." */
 export function ampm(h: number) {
@@ -53,16 +117,40 @@ export const closeLabel = (h: number) => (h % 24 === 0 ? "medianoche" : ampm(h))
 export const shiftHours = (s: Pick<Shift, "open" | "close">) => `${ampm(s.open)} a ${closeLabel(s.close)}`;
 
 /** Una línea por turno: "Lunes a viernes: 8:00 a. m. a 6:00 p. m." */
-export const scheduleLines = (b: WithHours) => shiftsOf(b).map((s) => `${daysLabel(s.days)}: ${shiftHours(s)}`);
-
-/** Horario de hoy para la cabecera del perfil: "Hoy 9:00 a. m. a 2:00 p. m." o "Hoy no abre". */
-export function todayLabel(b: WithHours, date = new Date()) {
-  const today = String(colombiaWeekday(date));
-  const s = shiftsOf(b).find((x) => x.days.includes(today));
-  return s ? `Hoy ${shiftHours(s)}` : "Hoy no abre";
+export function scheduleLines(b: WithHours) {
+  const lines = shiftsOf(b).map((s) => `${daysLabel(s.days)}: ${shiftHours(s)}`);
+  if (b.holidayMode === "domingo") lines.push("Festivos: con el horario del domingo");
+  if (b.holidayMode === "cerrado") lines.push("Festivos: cerrado");
+  if (b.restShift && b.holidayMode !== "cerrado") lines.push("Si su día de descanso es festivo, abre ese día y descansa el siguiente");
+  return lines;
 }
 
-export type ScheduleResult = { ok: true; shifts: Shift[]; openDays: string; openHour: number; closeHour: number } | { ok: false; error: string };
+/** Horario de hoy para la cabecera del perfil: "Hoy 9:00 a. m. a 2:00 p. m.", "Hoy festivo: no abre"… */
+export function todayLabel(b: WithHours, date = new Date()) {
+  const info = dayInfo(b, colombiaDay(0, date));
+  const when = info.holiday ? "Hoy festivo" : "Hoy";
+  if (info.movedRest) return "Hoy no abre (descanso corrido por el festivo)";
+  return info.hours.length ? `${when} ${shiftHours(info.hours[0])}` : `${when}${info.holiday ? ":" : ""} no abre`;
+}
+
+/**
+ * Aviso para mañana cuando un festivo cambia lo de siempre: "Mañana es festivo: no abre",
+ * "Mañana festivo: 9:00 a. m. a 2:00 p. m." o "Mañana martes no abre (descanso corrido por el festivo)". Si no, null.
+ */
+export function tomorrowNotice(b: WithHours, date = new Date()): string | null {
+  const d = new Date(colombiaDay(0, date).getTime() + DAY_MS);
+  const info = dayInfo(b, d);
+  const usual = weekHours(shiftsOf(b), d.getUTCDay());
+  if (info.movedRest) return `Mañana ${DAY_NAMES[d.getUTCDay()]} no abre (descanso corrido por el festivo)`;
+  if (!info.holiday) return null;
+  const same = info.hours.length === usual.length && info.hours.every((h, i) => h.open === usual[i].open && h.close === usual[i].close);
+  if (same) return null;
+  return info.hours.length ? `Mañana festivo: ${shiftHours(info.hours[0])}` : "Mañana es festivo: no abre";
+}
+
+export type ScheduleResult =
+  | { ok: true; shifts: Shift[]; openDays: string; openHour: number; closeHour: number; holidayMode: HolidayMode; restShift: boolean }
+  | { ok: false; error: string };
 
 const DAY_NAMES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 
@@ -101,5 +189,8 @@ export function readScheduleForm(fd: FormData): ScheduleResult {
     // Columnas viejas en horas enteras (solo de respaldo; el horario real es el JSON de turnos)
     openHour: Math.floor(shifts[0].open),
     closeHour: Math.max(1, Math.ceil(shifts[0].close)),
+    // Festivos (si el formulario no los trae, como cualquier día)
+    holidayMode: isHolidayMode(fd.get("holidays")) ? (fd.get("holidays") as HolidayMode) : "normal",
+    restShift: fd.get("restShift") === "on",
   };
 }

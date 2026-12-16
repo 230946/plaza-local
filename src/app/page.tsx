@@ -43,7 +43,7 @@ const CRAVINGS = ["🍕 Pizza", "🍦 Helado", "🍗 Pollo asado", "🥐 Pan", "
 
 const select = {
   slug: true, name: true, slogan: true, category: true, color: true, coverUrl: true, zone: true, delivery: true,
-  whatsapp: true, instagram: true, tiktok: true, facebook: true, openHour: true, closeHour: true, openDays: true, schedule: true,
+  whatsapp: true, instagram: true, tiktok: true, facebook: true, openHour: true, closeHour: true, openDays: true, schedule: true, holidayMode: true, restShift: true,
   plan: true, planUntil: true, trialEndsAt: true, createdAt: true,
 } satisfies Prisma.BusinessSelect;
 

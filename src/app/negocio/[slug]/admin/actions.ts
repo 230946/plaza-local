@@ -351,10 +351,10 @@ export async function setSchedule(slug: string, fd: FormData) {
   const id = await ownBusiness(slug);
   const hours = readScheduleForm(fd);
   if (!hours.ok) redirect(`/negocio/${slug}/admin?hor=${encodeURIComponent(hours.error)}#horario`);
-  const { openHour, closeHour, openDays, shifts } = hours;
+  const { openHour, closeHour, openDays, shifts, holidayMode, restShift } = hours;
   await prisma.business.update({
     where: { id },
-    data: { openHour, closeHour, openDays, schedule: JSON.stringify(shifts), delivery: fd.get("delivery") === "on" },
+    data: { openHour, closeHour, openDays, schedule: JSON.stringify(shifts), holidayMode, restShift, delivery: fd.get("delivery") === "on" },
   });
   refresh(slug);
   redirect(`/negocio/${slug}/admin?hor=ok#horario`);

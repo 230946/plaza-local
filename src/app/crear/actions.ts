@@ -65,7 +65,7 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
   if (!CATEGORIES.includes(category as never)) return { error: "Elige una categoría." };
   if (!ZONES.includes(zone as never)) return { error: "Elige tu municipio." };
   if (!hours.ok) return { error: hours.error };
-  const { openHour, closeHour, openDays } = hours;
+  const { openHour, closeHour, openDays, holidayMode, restShift } = hours;
 
   // Código de quien lo recomendó (opcional). Un código propio (mismo WhatsApp) no da puntos.
   const refCode = str(fd, "ref", 20);
@@ -91,7 +91,7 @@ export async function createBusiness(_prev: CreateState, fd: FormData): Promise<
   const b = await prisma.$transaction(async (tx) => {
     const created = await tx.business.create({
       data: {
-        slug, name, category, zone, whatsapp, openHour, closeHour, openDays, schedule: JSON.stringify(hours.shifts),
+        slug, name, category, zone, whatsapp, openHour, closeHour, openDays, schedule: JSON.stringify(hours.shifts), holidayMode, restShift,
         slogan: str(fd, "slogan", 60),
         about: str(fd, "about", 400),
         address: str(fd, "address", 60),

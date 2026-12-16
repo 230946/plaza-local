@@ -186,8 +186,8 @@ FAQ.push(
   },
   {
     id: "turnos", q: "¿Cómo pongo otro horario el fin de semana?",
-    k: ["fin de semana", "sabado", "domingo", "otro horario", "dos horarios", "horario diferente", "festivo", "medianoche", "madrugada"],
-    a: "Marca los días de tu horario normal y toca «+ Agregar otro horario»: ese se lleva el sábado y el domingo, y le pones sus horas. Si cierras después de medianoche, elige la hora de cierre y te avisamos que es del día siguiente.",
+    k: ["fin de semana", "sabado", "domingo", "otro horario", "dos horarios", "horario diferente", "festivo", "festivos", "puente", "descanso", "medianoche", "madrugada"],
+    a: "Marca los días de tu horario normal y toca «+ Agregar otro horario»: ese se lleva el sábado y el domingo, y le pones sus horas. Si cierras después de medianoche, elige la hora de cierre y te avisamos que es del día siguiente. Abajo eliges qué haces en los festivos (abrir normal, con el horario del domingo o no abrir) y si corres tu día de descanso cuando cae en festivo.",
   },
   {
     id: "conviene", q: "¿Qué plan me conviene?",

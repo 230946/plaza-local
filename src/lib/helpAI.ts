@@ -49,7 +49,7 @@ Categorías: ${CATEGORIES.join(", ")}.
 # Crear la página (desde el celular, unos 10 minutos, en plaza.djmpos.com → «Crea tu página»)
 1. Tu negocio: nombre, categoría, municipio, barrio, dirección (o una referencia como «Frente al parque») y WhatsApp del negocio. Todo obligatorio.
 2. Tus productos: nombre y precio (solo números, ej. 18000), sección y descripción opcionales. Se puede tomar una foto de la carta en papel y el sistema saca los productos con precio para revisarlos. Se puede empezar con 3 o 4 productos.
-3. Fotos y detalles (opcional, se puede saltar): logo, portada (horizontal), hasta 12 fotos, frase corta, «Sobre nosotros», días y horas de atención con a. m./p. m. (hasta 3 horarios, ej. uno de lunes a viernes y otro el fin de semana; si cierra después de medianoche, cuenta como el día siguiente), «Hago domicilios», Instagram, TikTok, Facebook y página web.
+3. Fotos y detalles (opcional, se puede saltar): logo, portada (horizontal), hasta 12 fotos, frase corta, «Sobre nosotros», días y horas de atención con a. m./p. m. (hasta 3 horarios, ej. uno de lunes a viernes y otro el fin de semana; con minutos de 15 en 15; si cierra después de medianoche, cuenta como el día siguiente; qué hace en los festivos de Colombia: abrir normal, con el horario del domingo o no abrir; y una casilla para correr el día de descanso si cae en festivo: abre ese día y descansa el siguiente), «Hago domicilios», Instagram, TikTok, Facebook y página web.
 4. Publicar: elegir plan, crear un PIN de 4 números (lo elige el dueño; con él entra al panel) y, si otro negocio lo invitó, su código.
 Si no tiene portada, se arma una con el nombre y el color de la categoría. Fotos en JPG, PNG o WebP.
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { WEEK } from "@/lib/format";
-import { ampm, MAX_SHIFTS, MINUTES, type Shift } from "@/lib/schedule";
+import { ampm, HOLIDAY_MODES, MAX_SHIFTS, MINUTES, type Shift } from "@/lib/schedule";
 
 /**
  * Días y horas de atención, con uno o varios horarios (por ejemplo, entre semana y fines de semana).
@@ -35,7 +35,7 @@ function TimePick({ name, value, close, onChange }: { name: string; value: numbe
   );
 }
 
-export function ScheduleFields({ initial }: { initial?: Shift[] }) {
+export function ScheduleFields({ initial, holidayMode = "normal", restShift = false }: { initial?: Shift[]; holidayMode?: string; restShift?: boolean }) {
   const [shifts, setShifts] = useState<Shift[]>(initial?.length ? initial : [{ days: "0123456", open: 8, close: 20 }]);
 
   const toggle = (i: number, d: string) =>
@@ -89,6 +89,15 @@ export function ScheduleFields({ initial }: { initial?: Shift[] }) {
       {shifts.length < MAX_SHIFTS && (
         <button className="btn ghost" type="button" onClick={add}>+ Agregar otro horario</button>
       )}
+      <label>¿Qué haces en los festivos?
+        <select name="holidays" defaultValue={holidayMode}>
+          {HOLIDAY_MODES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+        </select>
+      </label>
+      <label className="chk" style={{ alignItems: "flex-start" }}>
+        <input type="checkbox" name="restShift" defaultChecked={restShift} />
+        <span>Si mi día de descanso cae en festivo, abro ese día y descanso el día siguiente <small className="small">(ej.: descanso los lunes; si el lunes es festivo, abro el lunes y descanso el martes)</small></span>
+      </label>
     </div>
   );
 }
