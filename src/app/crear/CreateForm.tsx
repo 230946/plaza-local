@@ -12,6 +12,38 @@ import { CATEGORIES, CATEGORY_COLORS, PLAN_LIMITS, PLANS, SECTION_SUGGESTIONS, T
 import { cleanHandle, cop, onlyDigits } from "@/lib/format";
 import { createBusiness, readMenuPhoto, type CreateState } from "./actions";
 import { MenuPhotoReader } from "@/components/MenuPhotoReader";
+import { GuideTour, type TourStep } from "@/components/GuideTour";
+
+/** Recorrido guiado de cada paso: sale la primera vez que la persona llega a ese paso. */
+const CREATE_TOURS: TourStep[][] = [
+  [
+    { sel: "label:has(> input[name=\"name\"])", title: "El nombre de tu negocio", text: "Escríbelo como te conocen tus clientes. Así sales en tu página y en el directorio." },
+    { sel: "label:has(> select[name=\"category\"])", title: "Categoría", text: "Es la sección donde te buscan: Comidas, Bares, Panadería… Elige la que más se parezca a lo que vendes." },
+    { sel: "label:has(> select[name=\"zone\"])", title: "Municipio", text: "Los clientes ven primero los negocios de su municipio." },
+    { sel: ".two:has(input[name=\"barrio\"])", title: "Barrio y dirección", text: "Para que te encuentren y lleguen. Si no tienes dirección exacta, escribe una referencia, como «Frente al parque principal»." },
+    { sel: "label:has(> input[name=\"whatsapp\"])", title: "Tu WhatsApp", text: "Aquí te llegan los pedidos de tus clientes. Revisa bien el número." },
+    { sel: ".prev", title: "Así te van a ver", text: "Mientras escribes, aquí ves cómo vas quedando en el directorio." },
+    { sel: ".step-nav", title: "Sigue al paso 2", text: "Cuando termines, toca «Siguiente». Son 4 pasos y en unos 10 minutos tienes tu página." },
+  ],
+  [
+    { sel: ".mread", title: "¿Tienes el menú en papel?", text: "Tómale una foto y lo pasamos a productos con nombre y precio. Tú los revisas antes de guardar." },
+    { sel: ".two:has(input[placeholder=\"18000\"])", title: "Agrega tus productos", text: "Escribe el nombre y el precio, y toca «+ Agregar producto». Necesitas al menos uno; después puedes agregar más desde tu panel." },
+    { sel: "fieldset:not([hidden]) details", title: "Secciones (opcional)", text: "Agrupa tu menú por secciones, como Hamburguesas o Bebidas, y agrega una descripción corta." },
+  ],
+  [
+    { sel: "label:has(> input[name=\"logo\"])", title: "Logo y portada", text: "Sube tu logo y una foto horizontal para la portada. Si no tienes, armamos una con tu nombre." },
+    { sel: "label:has(> input[name=\"slogan\"])", title: "Frase corta", text: "Una línea que te describa, por ejemplo «El mejor asado de Flandes»." },
+    { sel: "fieldset:not([hidden]) .shifts", title: "Horario", text: "Marca los días y las horas en que atiendes. Con esto tu página dice «Abierto ahora»." },
+    { sel: "label:has(> input[name=\"instagram\"])", title: "Tus redes", text: "Tu usuario de Instagram, TikTok y Facebook, para que te sigan." },
+    { sel: ".step-nav", title: "Todo esto es opcional", text: "Si quieres, toca «Saltar» y lo completas después desde tu panel." },
+  ],
+  [
+    { sel: ".pick", title: "Elige tu plan", text: "Empiezas con 30 días del plan Plus gratis, sin tarjeta. No se cobra nada automáticamente." },
+    { sel: "label:has(> input[name=\"pin\"])", title: "Tu PIN", text: "4 números para entrar a tu panel y editar tu página. ¡Anótalo!" },
+    { sel: "label:has(> input[name=\"ref\"])", title: "¿Te invitó otro negocio?", text: "Escribe su código y él gana puntos. Si nadie te invitó, déjalo vacío." },
+    { sel: ".step-nav", title: "¡Publica!", text: "Toca «Publicar mi página» y listo: entras a tu panel." },
+  ],
+];
 import { ScheduleFields } from "@/components/ScheduleFields";
 import { HelpLink } from "@/components/HelpLinks";
 import { help, type HelpContext } from "@/lib/help";
@@ -143,7 +175,10 @@ export function CreateForm({ initialPlan, initialRef, referrerName, menuReader }
         <h2 ref={headRef} tabIndex={-1} className="step-title">
           Paso {step + 1} de {STEPS.length}: {STEPS[step].title}
         </h2>
-        <p className="small" style={{ margin: "0 0 12px" }}>{STEPS[step].hint}</p>
+        <div className="small" style={{ margin: "0 0 12px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <span>{STEPS[step].hint}</span>
+          <GuideTour key={step} steps={CREATE_TOURS[step]} storageKey={`pl_tour_crear_${step}`} replayLabel="🧭 Ayuda paso a paso" />
+        </div>
 
         {/* Paso 1: lo mínimo */}
         <fieldset hidden={step !== 0}>

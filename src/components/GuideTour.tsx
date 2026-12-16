@@ -25,8 +25,11 @@ export function GuideTour({ steps, storageKey, replayLabel = "🧭 Ver recorrido
   const bubble = useRef<HTMLDivElement>(null);
 
   const start = useCallback(() => {
-    // Solo los pasos cuyo elemento existe en esta página (depende del plan)
-    const found = steps.filter((s) => document.querySelector(s.sel));
+    // Solo los pasos cuyo elemento está en pantalla (depende del plan, y en «Crear» los otros pasos están ocultos)
+    const found = steps.filter((s) => {
+      const el = document.querySelector(s.sel);
+      return !!el && el.getClientRects().length > 0;
+    });
     if (!found.length) return;
     setList(found);
     setI(0);
@@ -42,7 +45,11 @@ export function GuideTour({ steps, storageKey, replayLabel = "🧭 Ver recorrido
     let seen = "1";
     try { seen = localStorage.getItem(storageKey) ?? ""; } catch { /* modo privado */ }
     if (!seen) {
-      const t = setTimeout(start, 700);
+      const t = setTimeout(() => {
+        // Se marca como visto al abrirse: si la persona sigue de largo, no vuelve a salir solo
+        try { localStorage.setItem(storageKey, "1"); } catch { /* modo privado */ }
+        start();
+      }, 700);
       return () => clearTimeout(t);
     }
   }, [start, storageKey]);
