@@ -1,4 +1,10 @@
 /**
+ * PLAZA LOCAL / DJPOS
+ * © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+ * Software de uso propietario y registrado. Prohibida su reproducción,
+ * distribución o modificación sin autorización expresa del autor.
+ */
+/**
  * Ubicación del negocio en Google Maps.
  * Si el dueño marcó el punto exacto (lat, lng), el botón abre ese punto. Si no, se busca por nombre, dirección,
  * barrio, municipio y departamento: así Google tiene más pistas que con «Manzana 21 casa 11» solo.

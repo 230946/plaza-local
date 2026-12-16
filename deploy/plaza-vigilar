@@ -1,4 +1,8 @@
 #!/bin/bash
+# PLAZA LOCAL / DJPOS
+# © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+# Software de uso propietario y registrado. Prohibida su reproducción,
+# distribución o modificación sin autorización expresa del autor.
 # Plaza Local · revisa GitHub y publica solo si hay cambios nuevos en main.
 # Lo corre cada 2 minutos el temporizador plaza-vigilar.timer (como bunnyburgerdj).
 # Historial: ~/plaza-deploy.log

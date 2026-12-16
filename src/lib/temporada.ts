@@ -1,4 +1,10 @@
 /**
+ * PLAZA LOCAL / DJPOS
+ * © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+ * Software de uso propietario y registrado. Prohibida su reproducción,
+ * distribución o modificación sin autorización expresa del autor.
+ */
+/**
  * Festivos de Colombia y temporadas turísticas, para el banner de los negocios Premium.
  * Festivos según la Ley 51 de 1983 (Ley Emiliani): varios se corren al lunes siguiente.
  */

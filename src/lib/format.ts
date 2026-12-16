@@ -1,3 +1,9 @@
+/**
+ * PLAZA LOCAL / DJPOS
+ * © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+ * Software de uso propietario y registrado. Prohibida su reproducción,
+ * distribución o modificación sin autorización expresa del autor.
+ */
 export const cop = (n: number) => "$" + (Number(n) || 0).toLocaleString("es-CO");
 
 export const hh = (h: number) => String(h).padStart(2, "0") + ":00";

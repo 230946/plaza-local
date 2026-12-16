@@ -1,3 +1,9 @@
+/**
+ * PLAZA LOCAL / DJPOS
+ * © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+ * Software de uso propietario y registrado. Prohibida su reproducción,
+ * distribución o modificación sin autorización expresa del autor.
+ */
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { CATEGORIES, PAY_OPTIONS, PLAN_LIMITS, PLANS, PRIZES, REFERRAL_POINTS, SETUP_PRICE, TRIAL_DAYS, ZONES_TEXT } from "@/lib/constants";

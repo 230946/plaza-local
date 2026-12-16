@@ -1,3 +1,9 @@
+/**
+ * PLAZA LOCAL / DJPOS
+ * © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+ * Software de uso propietario y registrado. Prohibida su reproducción,
+ * distribución o modificación sin autorización expresa del autor.
+ */
 import { initials } from "@/lib/format";
 
 type Brand = { name: string; slogan?: string; color: string; coverUrl?: string | null; logoUrl?: string | null };

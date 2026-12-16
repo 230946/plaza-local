@@ -1,3 +1,9 @@
+/**
+ * PLAZA LOCAL / DJPOS
+ * © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+ * Software de uso propietario y registrado. Prohibida su reproducción,
+ * distribución o modificación sin autorización expresa del autor.
+ */
 /* Guía del comerciante: en pantalla son tarjetas; al imprimir, una hoja tamaño carta por página. */
 .guia {
   --g-ink: #10212d; --g-mut: #4b5a66; --g-line: #e3e8ec; --g-coral: #ff5a3c; --g-pink: #ff2d75; --g-navy: #0b3d5c; --g-sun: #f5b800;

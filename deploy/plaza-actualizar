@@ -1,4 +1,8 @@
 #!/bin/bash
+# PLAZA LOCAL / DJPOS
+# © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+# Software de uso propietario y registrado. Prohibida su reproducción,
+# distribución o modificación sin autorización expresa del autor.
 # Plaza Local · actualizar con un solo comando:   plaza-actualizar
 # Toma el plaza-local.tar.gz que subiste (con "Subir archivo" o desde publicar.ps1) y publica.
 # Se instala una vez:  sudo install -m 755 /home/bunnyburgerdj/plaza-local/deploy/plaza-actualizar /usr/local/bin/

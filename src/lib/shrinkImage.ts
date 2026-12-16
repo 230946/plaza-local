@@ -1,4 +1,10 @@
 /**
+ * PLAZA LOCAL / DJPOS
+ * © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+ * Software de uso propietario y registrado. Prohibida su reproducción,
+ * distribución o modificación sin autorización expresa del autor.
+ */
+/**
  * Achica una foto en el navegador antes de subirla (las del celular pesan 4–8 MB).
  * Devuelve un JPEG de máximo `maxSide` píxeles por lado. Si algo falla, devuelve el archivo original.
  */

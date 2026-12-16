@@ -1,4 +1,8 @@
-﻿# Plaza Local · publicar desde tu PC con un clic (en VS Code: npm run publicar)
+﻿# PLAZA LOCAL / DJPOS
+# © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+# Software de uso propietario y registrado. Prohibida su reproducción,
+# distribución o modificación sin autorización expresa del autor.
+# Plaza Local · publicar desde tu PC con un clic (en VS Code: npm run publicar)
 # Guarda los cambios en git, crea el paquete, lo sube al servidor y lo publica.
 # Usa la llave SSH ~/.ssh/bunnydjpos_deploy. Si no te deja entrar, usa el método manual (DEPLOY_MANUAL.md).
 param(

@@ -1,4 +1,8 @@
 #!/bin/bash
+# PLAZA LOCAL / DJPOS
+# © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+# Software de uso propietario y registrado. Prohibida su reproducción,
+# distribución o modificación sin autorización expresa del autor.
 # Plaza Local · instalación inicial del servidor (se corre UNA sola vez, con sudo).
 #   sudo bash /home/bunnyburgerdj/plaza-local/deploy/instalar-servidor.sh plaza.djmpos.com
 # Instala PostgreSQL, Nginx y Certbot; crea la base de datos, la carpeta de fotos,

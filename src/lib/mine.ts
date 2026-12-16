@@ -1,3 +1,9 @@
+/**
+ * PLAZA LOCAL / DJPOS
+ * © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+ * Software de uso propietario y registrado. Prohibida su reproducción,
+ * distribución o modificación sin autorización expresa del autor.
+ */
 "use client";
 
 /** Favoritos y vistos recientemente: se guardan solo en el celular del cliente (sin cuenta). */

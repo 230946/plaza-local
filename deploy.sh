@@ -1,4 +1,8 @@
 #!/bin/bash
+# PLAZA LOCAL / DJPOS
+# © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+# Software de uso propietario y registrado. Prohibida su reproducción,
+# distribución o modificación sin autorización expresa del autor.
 # Plaza Local · publicar la última versión (la primera vez y cada actualización).
 # Se ejecuta como bunnyburgerdj (el usuario de las aplicaciones), desde la consola SSH:
 #   sudo -H -u bunnyburgerdj bash /home/bunnyburgerdj/plaza-local/deploy.sh

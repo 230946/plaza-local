@@ -1,4 +1,10 @@
 /**
+ * PLAZA LOCAL / DJPOS
+ * © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+ * Software de uso propietario y registrado. Prohibida su reproducción,
+ * distribución o modificación sin autorización expresa del autor.
+ */
+/**
  * Buscador del inicio. Se hace en el servidor sobre los negocios del municipio (son pocos), no en la base de datos,
  * para que no importen las tildes ni las mayúsculas, encuentre singular y plural y entienda sinónimos comunes.
  * Cada palabra buscada tiene que aparecer en el negocio (nombre, frase, descripción, categoría, barrio o productos).

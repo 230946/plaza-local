@@ -1,4 +1,10 @@
 /**
+ * PLAZA LOCAL / DJPOS
+ * © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+ * Software de uso propietario y registrado. Prohibida su reproducción,
+ * distribución o modificación sin autorización expresa del autor.
+ */
+/**
  * Canal entre las páginas y el chat de ayuda (SupportChat), con un evento del navegador.
  * Las páginas dicen en qué paso está la persona, piden abrir el chat con una pregunta
  * o piden mostrar la burbuja «¿Te ayudo?». Solo funciona en el navegador.

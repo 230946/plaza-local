@@ -1,4 +1,8 @@
 #!/bin/bash
+# PLAZA LOCAL / DJPOS
+# © 2026 Juan Manuel Franco Rodríguez. Todos los derechos reservados.
+# Software de uso propietario y registrado. Prohibida su reproducción,
+# distribución o modificación sin autorización expresa del autor.
 # Plaza Local · conectar el servidor con GitHub (UNA sola vez, con sudo).
 #   sudo bash /home/bunnyburgerdj/plaza-local/deploy/conectar-github.sh 230946/plaza-local
 # Después de esto, cada "commit y push" a la rama main se publica solo en unos 2 minutos.
