@@ -218,7 +218,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
         </div>
       </section>
 
-      <MyPlaza all={all} />
+      <MyPlaza all={all} zone={zona ?? null} />
 
       {!filtering && featured.length > 0 && (
         <section className="band feat-sec">

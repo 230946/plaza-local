@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 import { getFavs, getRecent, onMineChange } from "@/lib/mine";
 import { BusinessCard, type CardData } from "./BusinessCard";
 
-/** "Tus favoritos" y "Vistos recientemente": solo aparecen cuando el cliente ya tiene algo guardado. */
-export function MyPlaza({ all }: { all: CardData[] }) {
+/**
+ * "Tus favoritos" y "Vistos recientemente": solo aparecen cuando el cliente ya tiene algo guardado.
+ * Los vistos se filtran por el municipio elegido (zone); los favoritos se muestran todos, porque el cliente los guardó a propósito.
+ */
+export function MyPlaza({ all, zone }: { all: CardData[]; zone: string | null }) {
   const [favs, setFavs] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   useEffect(() => {
@@ -20,7 +23,7 @@ export function MyPlaza({ all }: { all: CardData[] }) {
   const pick = (slugs: string[]) =>
     slugs.map((s) => all.find((b) => b.slug === s)).filter((b): b is CardData => !!b);
   const fav = pick(favs);
-  const rec = pick(recent.filter((s) => !favs.includes(s)));
+  const rec = pick(recent.filter((s) => !favs.includes(s))).filter((b) => !zone || b.zone === zone);
   if (!fav.length && !rec.length) return null;
 
   return (
